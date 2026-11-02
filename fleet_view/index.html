@@ -1505,8 +1505,21 @@ function _loadAllSheets(){
   });
   Promise.all([rosterP].concat(dataPs)).then(function(results){
     allTrips=[];
+    // gviz silently returns the FIRST sheet (gid 0) when a requested sheet name
+    // doesn't exist — so phantom tabs (e.g. a month not created yet: HUB11, ขนคืน11,
+    // "12", "05tr") all return the same default sheet, duplicating & mislabelling data.
+    // De-dupe by content signature: keep the first real occurrence, drop the clones.
+    var _seenSig={};
+    function _sig(tab){
+      if(!tab||!tab.rows)return null;
+      var rs=tab.rows, n=rs.length;
+      function cv(row){return row&&row.c?row.c.map(function(c){return c&&c.v!=null?c.v:'';}).join('\u0001'):'';}
+      return n+'|'+cv(rs[0])+'|'+cv(rs[n-1]);
+    }
     results.slice(1).forEach(function(r){
       if(!r||!r.data)return;
+      var sig=_sig(r.data.table);
+      if(sig){ if(_seenSig[sig]){ console.log('[Fleet] skip "'+r.name+'" — duplicate of "'+_seenSig[sig]+'" (missing tab → gviz default sheet)'); return; } _seenSig[sig]=r.name; }
       var parsed=r.type==='fuel'?parseFuel(r.data,r.name):r.type==='hub'?parseHub(r.data,r.name):parseKhon(r.data,r.name);
       console.log('[Fleet] sheet "'+r.name+'" → '+parsed.length+' trips');
       allTrips=allTrips.concat(parsed);
