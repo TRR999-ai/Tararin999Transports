@@ -650,8 +650,8 @@ if (typeof google === 'undefined') {
             delete window[cb];
             var rows = (json.table && json.table.rows) ? json.table.rows : [];
             // ชุด 1 = คอลัมน์ B (บัตร) + C ชื่อ + D แผนก + E วงเงิน
-            // ชุด 2 = คอลัมน์ F (บัตร) + G วงเงิน (ถ้ามี)
-            // ชุด 3 = คอลัมน์ H (บัตร) + I วงเงิน (ถ้ามี)
+            // ชุด 2 = คอลัมน์ F (บัตร)   ·   ชุด 3 = คอลัมน์ G (บัตร)
+            // (ชุด 2/3 ไม่มีคอลัมน์วงเงินในชีท — กรอกวงเงินในแอป, default 1)
             var set1 = [], set2 = [], set3 = [];
             rows.forEach(function(row, i) {
               var c   = row.c || [];
@@ -659,10 +659,10 @@ if (typeof google === 'undefined') {
               var name = String(get(2)).trim(), dept = String(get(3)).trim();
               var c1 = String(get(1)).trim();   // B
               var c2 = String(get(5)).trim();   // F
-              var c3 = String(get(7)).trim();   // H
+              var c3 = String(get(6)).trim();   // G
               if (c1) { var e = Number(get(4)); set1.push({ cardNumber:c1, name:name, department:dept, limit:(e>0?e:1) }); }
-              if (c2) { var g = Number(get(6)); set2.push({ cardNumber:c2, name:name, department:dept, limit:(g>0?g:1) }); }
-              if (c3) { var ii= Number(get(8)); set3.push({ cardNumber:c3, name:name, department:dept, limit:(ii>0?ii:1) }); }
+              if (c2) { set2.push({ cardNumber:c2, name:name, department:dept, limit:1 }); }
+              if (c3) { set3.push({ cardNumber:c3, name:name, department:dept, limit:1 }); }
             });
             self._ok({ set1: set1, set2: set2, set3: set3 });
           };
