@@ -75,7 +75,8 @@ table.slip-tb tbody tr:nth-child(even){background:#f8fafc;}
 
   <div class="controls">
     <div class="fld"><label>เลือกวันที่</label><input type="date" id="f-date"></div>
-    <div class="fld"><label>สายงาน (กลุ่ม)</label><select id="f-group"><option value="__ALL__">ทั้งหมด</option></select></div>
+    <div class="fld"><label>กลุ่มรถ</label><select id="f-vgroup"><option value="main">หลัก</option><option value="tr">TR (ตีเปล่า)</option><option value="all">ทั้งหมด</option></select></div>
+    <div class="fld"><label>สายงาน</label><select id="f-group"><option value="__ALL__">ทั้งหมด</option></select></div>
     <label class="opt"><input type="checkbox" id="f-onlyfuel" checked> เฉพาะที่มีค่าน้ำมัน</label>
     <button class="btn primary" id="btn-load">🔄 โหลด</button>
     <button class="btn save" id="btn-save" disabled>📷 บันทึกรูป</button>
@@ -125,15 +126,31 @@ function parseTab(tab){
   return out;
 }
 function dateKey(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
-
+// most col-A dates must fall in the month (guards gviz returning the default sheet for a missing tr tab)
+function monthOk(rows, month){
+  var hit=0,seen=0;
+  for(var i=0;i<rows.length&&seen<40;i++){ seen++; if(rows[i].date.getMonth()+1===month)hit++; }
+  return seen===0?false:(hit/seen)>=0.5;
+}
+var _loadKey='';
 function loadMonth(dateStr, cb){
   var d=new Date(dateStr+'T00:00:00'); if(isNaN(d))d=new Date();
-  var tab=p2(d.getMonth()+1);
-  if(tab===curMonthTab && allRows.length){ cb(); return; }
-  document.getElementById('slip').innerHTML='<div class="loading">กำลังโหลดเดือน '+tab+'...</div>';
-  fetchTab(tab).then(function(t){
-    allRows=parseTab(t); curMonthTab=tab;
-    // populate สายงาน dropdown from this month's rows
+  var mo=d.getMonth()+1, mm=p2(mo);
+  var vg=document.getElementById('f-vgroup').value;        // main | tr | all
+  var tabs=[];
+  if(vg==='main'||vg==='all') tabs.push({name:mm,tr:false});
+  if(vg==='tr'||vg==='all')   tabs.push({name:mm+'tr',tr:true},{name:mm+' tr',tr:true});
+  var key=mm+'|'+vg;
+  if(key===_loadKey && allRows.length){ cb(); return; }
+  document.getElementById('slip').innerHTML='<div class="loading">กำลังโหลด...</div>';
+  Promise.all(tabs.map(function(t){return fetchTab(t.name).then(function(tab){return {def:t,rows:parseTab(tab)};});})).then(function(res){
+    var rows=[], seenTr=false;
+    res.forEach(function(r){
+      if(!r.rows.length) return;
+      if(r.def.tr){ if(seenTr) return; if(!monthOk(r.rows,mo)) return; seenTr=true; } // skip the "MM tr" dup / default-sheet
+      rows=rows.concat(r.rows);
+    });
+    allRows=rows; _loadKey=key;
     var groups={}; allRows.forEach(function(r){if(r.group)groups[r.group]=1;});
     var sel=document.getElementById('f-group'), cur=sel.value;
     sel.innerHTML='<option value="__ALL__">ทั้งหมด</option>'+Object.keys(groups).sort().map(function(g){return '<option value="'+g.replace(/"/g,'&quot;')+'">'+g+'</option>';}).join('');
@@ -154,11 +171,14 @@ function render(){
   var sumCash=rows.reduce(function(s,r){return s+r.cash;},0);
   var dateLabel=isNaN(d)?dateStr:('วัน'+thDay(d.getDay())+'ที่ '+d.getDate()+' '+thMonth(d.getMonth())+' '+(d.getFullYear()+543));
   var groupLabel=group==='__ALL__'?'ทุกสายงาน':group;
+  var vg=document.getElementById('f-vgroup').value;
+  var vgLabel=vg==='tr'?'TR (ตีเปล่า)':vg==='all'?'ทั้งหมด':'หลัก';
 
   var h='<div class="slip-title">ใบแจ้งค่าน้ำมันวิ่งงาน</div>'
     +'<div class="slip-meta">'
     +'<div class="m">วันที่<b>'+dateLabel+'</b></div>'
-    +'<div class="m">กลุ่ม/สายงาน<b>'+groupLabel+'</b></div>'
+    +'<div class="m">กลุ่มรถ<b>'+vgLabel+'</b></div>'
+    +'<div class="m">สายงาน<b>'+groupLabel+'</b></div>'
     +'<div class="m">จำนวน<b>'+rows.length+' เที่ยว</b></div>'
     +'<div class="m sum">รวมน้ำมันเข้าบัตร<b>'+fmtNum(sumCard)+'</b></div>'
     +'<div class="m cash">รวมเงินสด<b>'+fmtNum(sumCash)+'</b></div>'
@@ -203,6 +223,7 @@ function saveImage(){
 document.getElementById('btn-load').addEventListener('click',doLoad);
 document.getElementById('btn-save').addEventListener('click',saveImage);
 document.getElementById('f-group').addEventListener('change',render);
+document.getElementById('f-vgroup').addEventListener('change',doLoad);
 document.getElementById('f-onlyfuel').addEventListener('change',render);
 document.getElementById('f-date').addEventListener('change',doLoad);
 window.addEventListener('message',function(e){if(e.data&&(e.data.type==='trr_accent'||e.data.type==='trr_dark_mode')){}});
