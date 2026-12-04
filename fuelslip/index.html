@@ -55,6 +55,7 @@ html.dark .fld input{color-scheme:dark;}
 .slip-scroll.can-zoom{cursor:zoom-in;}
 .slip-scroll.can-zoom.zoomed{cursor:zoom-out;}
 .slip{background:#fff;color:#121826;width:max-content;min-width:100%;}
+.slip-scroll.fit{overflow:hidden;}
 .slip-scroll.fit .slip{min-width:0;}
 .zoom-hint{font-size:12px;color:var(--muted);text-align:center;}
 .zoom-hint[hidden]{display:none;}
@@ -330,6 +331,8 @@ document.getElementById('slip-box').addEventListener('click',function(){
   zoomed=!zoomed; fitSlip();
 });
 window.addEventListener('resize',fitSlip);
+// a late web font changes the slip's width, so measure again
+if(document.fonts&&document.fonts.addEventListener)document.fonts.addEventListener('loadingdone',fitSlip);
 document.getElementById('btn-save').addEventListener('click',saveImage);
 document.getElementById('f-group').addEventListener('change',render);
 document.getElementById('f-vgroup').addEventListener('change',doLoad);
