@@ -48,6 +48,8 @@
     #del-card-btn:disabled { opacity: .38; cursor: default; }
     #paste-btn { background: var(--glass-bg-subtle); color: var(--primary); border: 1.5px solid var(--glass-border-sm); }
     #paste-btn:hover { background: var(--glass-bg); border-color: var(--accent3); }
+    #pull-btn { background: linear-gradient(135deg,var(--primary2),var(--accent)); color: #fff; }
+    #pull-btn:hover { background: linear-gradient(135deg,var(--primary),var(--primary2)); transform: translateY(-1px); }
     #info-toggle { width: 28px; height: 28px; border-radius: 50%; background: var(--glass-bg-subtle); color: var(--primary); border: 1.5px solid var(--glass-border-sm); font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s; font-family: inherit; }
     #info-toggle:hover { background: var(--glass-bg); }
 
@@ -190,6 +192,7 @@
       <button id="set-2" class="setbtn" onclick="switchSet(2)">ชุด 2</button>
       <button id="set-3" class="setbtn" onclick="switchSet(3)">ชุด 3</button>
     </span>
+    <button id="pull-btn" class="btn" onclick="applyTransportTotals()" title="ดึงวงเงิน (รวมเงินทั้งหมด) จากชีทเดือนปัจจุบัน + tr">🔄 ดึงยอดจากชีท</button>
   </div>
   <div class="tb-right">
     <span class="card-mgmt-hint" id="sel-hint"></span>
@@ -325,6 +328,8 @@ window.addEventListener('resize',function(){if(hot)hot.updateSettings({height:ca
 var SET_IDS = [1, 2, 3];
 var activeSet = (function(){ var v = parseInt(localStorage.getItem('fleet_card_active_set'),10); return (SET_IDS.indexOf(v)>=0)?v:1; })();
 var CARD_SETS = { 1: [], 2: [], 3: [] };
+// วงเงินสด = "รวมเงินทั้งหมด" ดึงจากชีท transport (tab เดือนปัจจุบัน + tr), key = เลขบัตร (sheet ชนะ localStorage)
+var SHEET_TOTALS = {};
 function loadLimits(){ try { return JSON.parse(localStorage.getItem('fleet_card_limits')||'{}'); } catch(e){ return {}; } }
 function saveLimits(){
   if(!hot) return;
@@ -332,11 +337,14 @@ function saveLimits(){
   hot.getSourceData().forEach(function(r){ if(r.cardNumber) map[r.cardNumber] = r.limit; });
   try { localStorage.setItem('fleet_card_limits', JSON.stringify(map)); } catch(e){}
 }
-// build table rows for a set, merging the saved limit for each card number
+// build table rows for a set. Priority for วงเงิน: sheet total (ชีท transport) > saved (localStorage) > default 1.
 function rowsForSet(n){
   var saved = loadLimits();
   return (CARD_SETS[n]||[]).map(function(r, i){
-    var lim = (saved[r.cardNumber] != null) ? saved[r.cardNumber] : (r.limit != null ? r.limit : 1);
+    var st = SHEET_TOTALS[r.cardNumber];
+    var lim = (st != null && st > 0) ? st
+            : (saved[r.cardNumber] != null) ? saved[r.cardNumber]
+            : (r.limit != null ? r.limit : 1);
     return { no: i+1, cardNumber: r.cardNumber, name: r.name||'', department: r.department||'', limit: (lim>0?lim:1) };
   });
 }
@@ -367,6 +375,84 @@ function syncActiveSetFromTable(){
   if(!hot) return;
   CARD_SETS[activeSet] = hot.getSourceData().map(function(r){ return { cardNumber:r.cardNumber, name:r.name||'', department:r.department||'', limit:r.limit }; });
   setSetButtons();
+}
+
+// ─────────────────────────────────────────────
+// Pull "รวมเงินทั้งหมด" from the transport sheet (tab = current month + its tr tab),
+// matched by เลขบัตร, so updating fuel prices in the sheet flows into วงเงิน here.
+// ─────────────────────────────────────────────
+var TRANSPORT_SHEET_ID = '1HC2aGOvAUx-s82kBi2cMU-8U3k4POiqn7IXYeWr-C4c';
+function _p2(n){ return (n<10?'0':'')+n; }
+function _tpFetch(tab){
+  return new Promise(function(resolve){
+    var cb = 'tp_' + Math.random().toString(36).slice(2);
+    var url = 'https://docs.google.com/spreadsheets/d/' + TRANSPORT_SHEET_ID +
+              '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&sheet=' + encodeURIComponent(tab) + '&_cb=' + Date.now();
+    var s = document.createElement('script'), done = false;
+    var t = setTimeout(function(){ if(!done){ done=true; cleanup(); resolve(null); } }, 12000);
+    function cleanup(){ clearTimeout(t); delete window[cb]; if(s.parentNode) s.parentNode.removeChild(s); }
+    window[cb] = function(d){ if(done)return; done=true; cleanup(); resolve(d && d.table ? d.table : null); };
+    s.onerror = function(){ if(!done){ done=true; cleanup(); resolve(null); } };
+    s.src = url; document.head.appendChild(s);
+  });
+}
+// first (รวมเงินทั้งหมด -> next เลขบัตร) pair; a 2nd block exists but duplicates the 1st.
+function _tpPair(cols){
+  for(var i=0;i<cols.length;i++){
+    if(((cols[i].label||'').trim())==='รวมเงินทั้งหมด'){
+      for(var j=i+1;j<cols.length;j++){
+        var l=(cols[j].label||'').trim();
+        if(l==='รวมเงินทั้งหมด') break;
+        if(l==='เลขบัตร') return {total:i, card:j};
+      }
+    }
+  }
+  return null;
+}
+// guard against gviz returning the default sheet for a missing tab: most col-A dates must be the month
+function _tpMonthOk(tab, month){
+  var rows=tab.rows||[], hit=0, seen=0;
+  for(var k=0;k<rows.length && seen<40;k++){
+    var c=(rows[k].c||[])[0]; if(!c||c.v==null) continue;
+    var v=c.v, mo=-1;
+    if(typeof v==='string'){ var m=v.match(/Date\((\d+),(\d+),(\d+)/); if(m) mo=+m[2]+1; }
+    else if(v && v.getMonth) mo=v.getMonth()+1;
+    if(mo<1) continue; seen++; if(mo===month) hit++;
+  }
+  return seen===0 ? false : (hit/seen) >= 0.5;   // allow spillover rows from the previous month
+}
+function _tpParse(tab, month, into){
+  if(!tab || !tab.cols) return false;
+  if(!_tpMonthOk(tab, month)) return false;      // likely the default sheet (tab not created yet)
+  var p=_tpPair(tab.cols); if(!p) return false;
+  (tab.rows||[]).forEach(function(r){
+    var c=r.c||[];
+    var card=String(((c[p.card]||{}).v)==null?'':(c[p.card]||{}).v).replace(/\D/g,'');
+    if(card.length<12) return;
+    var tot=Math.round(Number((c[p.total]||{}).v)||0);
+    if(tot>0) into[card]=(into[card]||0)+tot;     // sum across tabs (12 + 12tr), no overlap in practice
+  });
+  return true;
+}
+// fetch current-month totals; cb(ok, count, tabsLoaded)
+function fetchTransportTotals(cb){
+  var mo = new Date().getMonth()+1, mm = _p2(mo);
+  var tabs = [mm, mm+'tr', mm+' tr'];
+  Promise.all(tabs.map(_tpFetch)).then(function(res){
+    var map={}, loaded=[];
+    res.forEach(function(tab,i){ if(_tpParse(tab, mo, map)) loaded.push(tabs[i]); });
+    SHEET_TOTALS = map;
+    if(cb) cb(loaded.length>0, Object.keys(map).length, loaded);
+  }).catch(function(){ if(cb) cb(false,0,[]); });
+}
+function applyTransportTotals(){
+  fetchTransportTotals(function(ok, count, tabs){
+    if(hot) hot.loadData(rowsForSet(activeSet));
+    updateStats();
+    var mm=_p2(new Date().getMonth()+1);
+    if(ok) setStatus('ดึงวงเงินจากชีท ('+tabs.join(' + ')+'): '+count+' บัตร', 'ok');
+    else setStatus('ยังไม่พบแท็บเดือน '+mm+' ในชีท (ใช้ค่าที่กรอกไว้)', 'error');
+  });
 }
 
 // Init table
@@ -850,6 +936,9 @@ google.script.run
     if (!CARD_SETS[activeSet] || !CARD_SETS[activeSet].length) activeSet = 1;
 
     loadSetIntoTable(activeSet);
+
+    // Pull วงเงิน (รวมเงินทั้งหมด) from the transport sheet, non-blocking
+    applyTransportTotals();
 
     // Pre-load template in background so Export is instant
     google.script.run
