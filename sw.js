@@ -8,7 +8,7 @@
  * via file:// the registration is skipped (see index.html guard). Production on
  * GitHub Pages (https) gets full offline shell caching.
  * ────────────────────────────────────────────────────────────────────────── */
-var CACHE='trr999-shell-v37';
+var CACHE='trr999-shell-v38';
 
 // Same-origin app shell (relative to /project4/).
 var SHELL=[
@@ -43,7 +43,7 @@ self.addEventListener('install',function(e){
     caches.open(CACHE).then(function(c){
       // addAll fails the whole install if any URL 404s; add individually instead.
       return Promise.all(SHELL.map(function(u){
-        return c.add(u).catch(function(){ /* ignore missing */ });
+        return c.add(new Request(u,{cache:'reload'})).catch(function(){ /* ignore missing */ });
       }));
     })
   );
@@ -87,8 +87,10 @@ self.addEventListener('fetch',function(e){
   }
 
   // Same-origin: network-first (fresh when online), fall back to cache offline.
+  // 'no-cache' revalidates with the server; otherwise the HTTP cache can serve old
+  // sub-pages for up to 10 minutes after a deploy.
   e.respondWith(
-    fetch(req).then(function(res){
+    fetch(req,{cache:'no-cache'}).then(function(res){
       var copy=res.clone();
       caches.open(CACHE).then(function(c){ c.put(req,copy); });
       return res;
