@@ -37,7 +37,7 @@ body{font-family:'Prompt','Leelawadee UI',Tahoma,sans-serif;font-size:14px;color
 
 /* Slip (styled to match the sheet; white so the saved image looks like a document) */
 .slip-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;}
-.slip{background:#fff;color:#1e293b;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.18);min-width:560px;}
+.slip{background:#fff;color:#1e293b;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.18);width:max-content;min-width:100%;}
 .slip-title{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;text-align:center;font-size:19px;font-weight:800;padding:13px;letter-spacing:.5px;}
 .slip-meta{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid #e2e8f0;}
 .slip-meta .m{flex:1;min-width:120px;padding:9px 13px;border-right:1px solid #eef2f7;font-size:12.5px;color:#475569;}
@@ -210,14 +210,27 @@ function saveImage(){
   var el=document.getElementById('slip');
   if(typeof html2canvas==='undefined'){if(window.TRRfx)TRRfx.toast('โหลดไลบรารีรูปไม่ได้ (ออฟไลน์?)',{type:'warn'});return;}
   var btn=document.getElementById('btn-save'); btn.disabled=true; btn.textContent='⏳ กำลังสร้างรูป...';
-  html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true}).then(function(canvas){
+  // full slip width, not the phone's: otherwise right-hand columns get cut off
+  var w=el.scrollWidth;
+  html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true,width:w,windowWidth:Math.max(w+60,window.innerWidth)}).then(function(canvas){
     var dateStr=document.getElementById('f-date').value, grp=document.getElementById('f-group').value;
-    var a=document.createElement('a');
-    a.download='ใบแจ้งค่าน้ำมัน_'+dateStr+'_'+(grp==='__ALL__'?'ทั้งหมด':grp)+'.png';
-    a.href=canvas.toDataURL('image/png'); a.click();
-    btn.disabled=false; btn.textContent='📷 บันทึกรูป';
-    if(window.TRRfx)TRRfx.toast('บันทึกรูปแล้ว',{type:'ok'});
+    var name='ใบแจ้งค่าน้ำมัน_'+dateStr+'_'+(grp==='__ALL__'?'ทั้งหมด':grp)+'.png';
+    canvas.toBlob(function(blob){
+      btn.disabled=false; btn.textContent='📷 บันทึกรูป';
+      if(!blob){if(window.TRRfx)TRRfx.toast('บันทึกรูปไม่สำเร็จ',{type:'warn'});return;}
+      var file; try{file=new File([blob],name,{type:'image/png'});}catch(e){}
+      // phone/iPad: open the share sheet (send straight to LINE); desktop: download
+      if(file&&matchMedia('(pointer:coarse)').matches&&navigator.canShare&&navigator.canShare({files:[file]})){
+        navigator.share({files:[file]}).catch(function(e){if(!e||e.name!=='AbortError')download(blob,name);});
+      } else download(blob,name);
+    },'image/png');
   }).catch(function(e){btn.disabled=false; btn.textContent='📷 บันทึกรูป'; if(window.TRRfx)TRRfx.toast('บันทึกรูปไม่สำเร็จ',{type:'warn'});});
+}
+function download(blob,name){
+  var url=URL.createObjectURL(blob), a=document.createElement('a');
+  a.download=name; a.href=url; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},4000);
+  if(window.TRRfx)TRRfx.toast('บันทึกรูปแล้ว',{type:'ok'});
 }
 
 document.getElementById('btn-load').addEventListener('click',doLoad);
