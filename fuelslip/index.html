@@ -75,7 +75,7 @@ table.slip-tb tbody tr:nth-child(even){background:#f8fafc;}
 
   <div class="controls">
     <div class="fld"><label>เลือกวันที่</label><input type="date" id="f-date"></div>
-    <div class="fld"><label>กลุ่มรถ</label><select id="f-vgroup"><option value="main">หลัก</option><option value="tr">TR (ตีเปล่า)</option><option value="all">ทั้งหมด</option></select></div>
+    <div class="fld"><label>กลุ่มรถ</label><select id="f-vgroup"><option value="main">หลัก</option><option value="tr">22w</option><option value="all">ทั้งหมด</option></select></div>
     <div class="fld"><label>สายงาน</label><select id="f-group"><option value="__ALL__">ทั้งหมด</option></select></div>
     <label class="opt"><input type="checkbox" id="f-onlyfuel" checked> เฉพาะที่มีค่าน้ำมัน</label>
     <button class="btn primary" id="btn-load">🔄 โหลด</button>
@@ -172,7 +172,7 @@ function render(){
   var dateLabel=isNaN(d)?dateStr:('วัน'+thDay(d.getDay())+'ที่ '+d.getDate()+' '+thMonth(d.getMonth())+' '+(d.getFullYear()+543));
   var groupLabel=group==='__ALL__'?'ทุกสายงาน':group;
   var vg=document.getElementById('f-vgroup').value;
-  var vgLabel=vg==='tr'?'TR (ตีเปล่า)':vg==='all'?'ทั้งหมด':'หลัก';
+  var vgLabel=vg==='tr'?'22w':vg==='all'?'ทั้งหมด':'หลัก';
 
   var h='<div class="slip-title">ใบแจ้งค่าน้ำมันวิ่งงาน</div>'
     +'<div class="slip-meta">'
