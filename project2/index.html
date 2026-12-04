@@ -305,6 +305,12 @@ var activeSet = (function(){ var v = parseInt(localStorage.getItem('fleet_card_a
 var CARD_SETS = { 1: [], 2: [], 3: [] };
 // วงเงินสด = "รวมเงินทั้งหมด" ดึงจากชีท transport (tab เดือนปัจจุบัน + tr), key = เลขบัตร (sheet ชนะ localStorage)
 var SHEET_TOTALS = {};
+// last good pull, stored apart from typed limits: used while the sheet cannot be reached
+var _totalsAt = 0;
+function _monthKey(){ var d=new Date(); return d.getFullYear()+'-'+(d.getMonth()+1); }
+try { var _c=JSON.parse(localStorage.getItem('fleet_sheet_totals'));
+  if(_c && _c.month===_monthKey() && _c.map){ SHEET_TOTALS=_c.map; _totalsAt=_c.at; } } catch(e){}
+var _exportBlocked = !_totalsAt;   // without any totals every card would export as 1
 function loadLimits(){ try { return JSON.parse(localStorage.getItem('fleet_card_limits')||'{}'); } catch(e){ return {}; } }
 function saveLimits(){
   if(!hot) return;
@@ -342,7 +348,7 @@ function loadSetIntoTable(n){
   setSetButtons();
   var rows = rowsForSet(n);
   if(hot){ _origLen = rows.length; hot.loadData(rows); updateStats(); checkNameWarnings(); }
-  else { initTable(rows); }
+  else { initTable(rows); updateStats(); }   // afterInit runs before `hot` is assigned
 }
 function switchSet(n){
   if(SET_IDS.indexOf(n) < 0) return;
@@ -424,15 +430,20 @@ function fetchTransportTotals(cb){
   Promise.all(tabs.map(_tpFetch)).then(function(res){
     if(seq !== _pullSeq) return cb('stale', []);         // a newer pull is on its way
     // a missing group would leave old numbers in place, so change nothing and say so
-    if(!res[0] || (!res[1] && !res[2])) return cb('fail', []);
+    var trByName = !!res[1] && _tpParse(res[1], mo, {});
+    if(!res[0] || !res[1] || (!res[2] && !trByName)) return cb('fail', []);
     var map={}, loaded=[];
     res.forEach(function(tab,i){
       if(i===2 && loaded.indexOf(tabs[1])>=0) return;    // "12 tr" is only a fallback name for "12tr"
       if(_tpParse(tab, mo, map)) loaded.push(tabs[i]);
     });
     SHEET_TOTALS = map;
-    cb(loaded.length>0 ? 'ok' : 'nomonth', loaded);
+    cb(loaded.indexOf(mm)>=0 ? 'ok' : 'nomonth', loaded);
   }).catch(function(){ cb('fail', []); });
+}
+function _timeLabel(t){
+  var d=new Date(t), hm=_p2(d.getHours())+':'+_p2(d.getMinutes())+' น.';
+  return d.toDateString()===new Date().toDateString() ? hm : d.getDate()+'/'+(d.getMonth()+1)+' '+hm;
 }
 function applyTransportTotals(){
   var btn = document.getElementById('pull-btn');
@@ -442,7 +453,17 @@ function applyTransportTotals(){
   fetchTransportTotals(function(state, tabs){
     if(state==='stale') return;
     btn.disabled = false; btn.textContent = 'ดึงยอดจากชีท';
-    if(state==='fail'){ setStatus('ดึงยอดไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกดอีกครั้ง (ยอดยังไม่เปลี่ยน)', 'error'); return; }
+    if(state==='fail'){
+      setStatus('ดึงยอดไม่สำเร็จ · '+(_exportBlocked ? 'ยังไม่มียอด ปิด Export ไว้ กดดึงอีกครั้ง'
+        : _totalsAt ? 'ใช้ยอดล่าสุดเมื่อ '+_timeLabel(_totalsAt) : 'ยอดยังไม่เปลี่ยน'), 'error');
+      return;
+    }
+    _totalsAt = state==='ok' ? Date.now() : 0;
+    try {
+      if(state==='ok') localStorage.setItem('fleet_sheet_totals', JSON.stringify({month:_monthKey(), at:_totalsAt, map:SHEET_TOTALS}));
+    } catch(e){}
+    _exportBlocked = false;
+    if(hot) document.getElementById('export-btn').disabled = false;
     var changed = 0, outside = 0;
     if(hot){
       hot.deselectCell();
@@ -562,7 +583,7 @@ function initTable(data) {
     afterInit: function() {
       updateStats();
       checkNameWarnings();
-      document.getElementById('export-btn').disabled = false;
+      document.getElementById('export-btn').disabled = _exportBlocked;
     }
   });
 }
