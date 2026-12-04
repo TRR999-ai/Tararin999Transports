@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ใบแจ้งค่าน้ำมันวิ่งงาน — TARARIN 999</title>
 <link rel="icon" type="image/png" href="../TRR999logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');var _a=localStorage.getItem('trr_accent');if(_a&&_a!=='ocean')document.documentElement.setAttribute('data-accent',_a);</script>
+<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');</script>
 <script>if(window.self!==window.top)document.documentElement.classList.add('in-iframe');</script>
 <link rel="stylesheet" href="../glass.css?v=2">
 <link rel="stylesheet" href="../ui-fx.css?v=3">
@@ -14,78 +13,115 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Prompt','Leelawadee UI',Tahoma,sans-serif;font-size:14px;color:var(--text);min-height:100vh;-webkit-text-size-adjust:100%;animation:pgFade .22s ease;background:linear-gradient(140deg,var(--bg-from) 0%,var(--bg-mid) 50%,var(--bg-to) 100%);background-attachment:fixed;}
-.wrap{max-width:900px;margin:0 auto;padding:18px 14px 60px;}
-.head{display:flex;align-items:center;gap:11px;margin-bottom:16px;flex-wrap:wrap;}
-.head .ico{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#1e3a8a);display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;flex-shrink:0;}
-.head h1{font-size:19px;font-weight:800;}
-.head .sub{color:var(--muted);font-size:12px;width:100%;order:3;}
+body{font-family:'Anuphan','Leelawadee UI',Tahoma,sans-serif;font-size:14px;color:var(--text);background:var(--canvas);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;-webkit-text-size-adjust:100%;font-variant-numeric:tabular-nums;}
+button{font-family:inherit;}
+button:focus-visible,.slip-scroll:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+.wrap{flex:1;width:100%;max-width:784px;margin:0 auto;padding:14px 16px 0;display:flex;flex-direction:column;gap:10px;}
+.head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+.head h1{font-size:18px;font-weight:700;}
+.head .sub{color:var(--muted);font-size:12.5px;}
+html.in-iframe .head{display:none;}
 
-/* Controls */
-.controls{background:var(--glass-bg-card);border:1px solid var(--glass-border-sm);border-radius:14px;padding:12px;backdrop-filter:var(--blur);display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-bottom:16px;}
-.fld{display:flex;flex-direction:column;gap:4px;}
-.fld label{font-size:11.5px;font-weight:600;color:var(--text2,var(--muted));}
-.fld input,.fld select{padding:9px 11px;border-radius:10px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:14px;outline:none;}
+/* totals of the slip on screen */
+.sum-card{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:13px 18px;border-radius:16px;background:#283C90;color:#fff;}
+html.dark .sum-card{background:#22306B;}
+.sum-main span{display:block;font-size:13px;opacity:.85;}
+.sum-main b{font-size:28px;font-weight:700;line-height:1.2;}
+.sum-side{display:flex;gap:14px;font-size:12.5px;}
+.sum-side div{text-align:right;white-space:nowrap;opacity:.85;}
+.sum-side b{display:block;font-size:17px;font-weight:700;}
+
+/* controls */
+.set-switch{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;}
+.setbtn{min-height:38px;border:0;border-radius:10px;background:transparent;color:var(--muted);font-size:13.5px;font-weight:600;cursor:pointer;}
+.setbtn:hover{background:var(--tint);}
+.setbtn.active{background:var(--tint);color:var(--accent);font-weight:700;}
+#f-vgroup{display:none;}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.fld label{font-size:12px;font-weight:600;color:var(--muted);}
+.fld input,.fld select{width:100%;min-width:0;height:42px;padding:0 12px;border-radius:12px;border:1px solid var(--input-border);background:var(--input-bg);color:var(--text);font-family:inherit;font-size:14px;outline:none;}
 .fld input:focus,.fld select:focus{border-color:var(--input-focus);}
-#f-date{min-width:150px;} #f-group{min-width:150px;}
-.opt{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--text2,var(--muted));cursor:pointer;user-select:none;padding-bottom:9px;}
-.opt input{width:16px;height:16px;accent-color:var(--primary);}
-.btn{font-family:inherit;font-size:13.5px;font-weight:700;padding:10px 18px;border-radius:11px;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:.15s;}
-.btn.primary{background:linear-gradient(135deg,var(--primary),var(--primary2));color:#fff;box-shadow:0 6px 16px rgba(31,60,180,.28);}
-.btn.save{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 6px 16px rgba(22,163,74,.3);}
-.btn:hover{transform:translateY(-1px);} .btn:disabled{opacity:.5;cursor:default;transform:none;}
+html.dark .fld input{color-scheme:dark;}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.opt{display:flex;align-items:center;gap:8px;min-height:40px;font-size:13.5px;color:var(--text2);cursor:pointer;user-select:none;}
+.opt input{width:18px;height:18px;accent-color:#283C90;}
+.btn{min-height:40px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--text);font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.btn:hover:not(:disabled){background:var(--tint);}
+.btn:disabled{opacity:.4;cursor:default;}
 
-/* Slip (styled to match the sheet; white so the saved image looks like a document) */
-.slip-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;}
-.slip{background:#fff;color:#1e293b;border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(15,23,42,.18);width:max-content;min-width:100%;}
-.slip-title{background:linear-gradient(135deg,#1e3a8a,#1d4ed8);color:#fff;text-align:center;font-size:19px;font-weight:800;padding:13px;letter-spacing:.5px;}
-.slip-meta{display:flex;flex-wrap:wrap;gap:0;border-bottom:2px solid #e2e8f0;}
-.slip-meta .m{flex:1;min-width:120px;padding:9px 13px;border-right:1px solid #eef2f7;font-size:12.5px;color:#475569;}
-.slip-meta .m b{display:block;font-size:15px;color:#0f172a;font-weight:800;margin-top:1px;}
-.slip-meta .m.sum b{color:#15803d;} .slip-meta .m.cash b{color:#b45309;}
+/* the slip: fixed light colours only, so the saved image is the same in dark mode */
+.slip-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:16px;background:#fff;}
+.slip-scroll.can-zoom{cursor:zoom-in;}
+.slip-scroll.can-zoom.zoomed{cursor:zoom-out;}
+.slip{background:#fff;color:#121826;width:max-content;min-width:100%;}
+.slip-scroll.fit .slip{min-width:0;}
+.zoom-hint{font-size:12px;color:var(--muted);text-align:center;}
+.zoom-hint[hidden]{display:none;}
+.slip-title{background:#283C90;color:#fff;text-align:center;font-size:19px;font-weight:700;padding:13px;border-bottom:4px solid #FAB414;}
+.slip-meta{display:flex;flex-wrap:wrap;border-bottom:1px solid #E4E7EC;}
+.slip-meta .m{flex:1 0 auto;min-width:110px;padding:9px 13px;border-right:1px solid #EEF0F4;font-size:12.5px;color:#667085;white-space:nowrap;}
+.slip-meta .m b{display:block;font-size:15px;color:#121826;font-weight:700;margin-top:1px;}
+.slip-meta .m.sum b{color:#0B8A4A;} .slip-meta .m.cash b{color:#B45309;}
 table.slip-tb{width:100%;border-collapse:collapse;font-size:13px;}
-table.slip-tb th{background:#1e293b;color:#fff;font-weight:700;padding:9px 8px;text-align:center;font-size:12.5px;white-space:nowrap;}
-table.slip-tb td{padding:8px;border-bottom:1px solid #eef2f7;vertical-align:middle;}
-table.slip-tb tbody tr:nth-child(even){background:#f8fafc;}
-.c{text-align:center;} .r{text-align:right;} .num{color:#15803d;font-weight:700;} .cash{color:#b45309;font-weight:700;}
+table.slip-tb th{background:#121826;color:#fff;font-weight:600;padding:9px 8px;text-align:center;font-size:12.5px;white-space:nowrap;}
+table.slip-tb td{padding:8px;border-bottom:1px solid #EEF0F4;vertical-align:middle;color:#121826;}
+table.slip-tb tbody tr:nth-child(even){background:#F9FAFB;}
+.slip .c{text-align:center;} .slip .r{text-align:right;}
+table.slip-tb td.num{color:#0B8A4A;font-weight:700;} table.slip-tb td.cash{color:#B45309;font-weight:700;}
 .job{min-width:180px;max-width:280px;}
 .plate{font-weight:700;white-space:nowrap;}
 .name{white-space:nowrap;}
-.slip-tb tfoot td{background:#f1f5f9;font-weight:800;color:#0f172a;padding:11px 8px;border-top:2px solid #cbd5e1;}
-.empty{padding:40px 16px;text-align:center;color:#94a3b8;font-size:14px;}
-.loading{padding:40px;text-align:center;color:var(--muted);}
+.slip-tb tfoot td{background:#F2F4F7;font-weight:700;padding:11px 8px;border-top:2px solid #D0D5DD;}
+.empty{padding:40px 16px;text-align:center;color:#667085;font-size:14px;white-space:normal;}
+.loading{padding:40px;text-align:center;color:#667085;}
 
-@media(max-width:600px){
-  .wrap{padding:12px 9px 44px;}
-  .head h1{font-size:17px;}
-  .controls{padding:10px;gap:8px;}
-  .fld input,.fld select{font-size:16px;}  /* ≥16px stops iOS zoom-on-focus */
-  #f-date,#f-group{min-width:0;flex:1;}
-  .btn{flex:1;justify-content:center;}
-}
+/* save bar stays reachable while the slip scrolls */
+.savebar{position:sticky;bottom:0;margin-top:auto;padding:10px 0;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:var(--canvas);z-index:5;}
+.btn.save{width:100%;min-height:48px;font-size:15px;font-weight:700;background:#283C90;border-color:#283C90;color:#fff;}
+.btn.save:hover:not(:disabled){background:#1F2F73;}
+@media(max-width:600px){.wrap{padding:10px 10px 0;}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <div class="head">
     <h1>ใบแจ้งค่าน้ำมันวิ่งงาน</h1>
-    <span class="sub">เลือกวันที่ + สายงาน → บันทึกรูปส่งคนขับได้เลย</span>
+    <span class="sub">เลือกวันที่และสายงาน แล้วบันทึกรูปส่งคนขับ</span>
   </div>
 
-  <div class="controls">
-    <div class="fld"><label>เลือกวันที่</label><input type="date" id="f-date"></div>
-    <div class="fld"><label>กลุ่มรถ</label><select id="f-vgroup"><option value="main">หลัก</option><option value="tr">22w</option><option value="all">ทั้งหมด</option></select></div>
-    <div class="fld"><label>สายงาน</label><select id="f-group"><option value="__ALL__">ทั้งหมด</option></select></div>
+  <div class="sum-card">
+    <div class="sum-main"><span id="sum-date">น้ำมันเข้าบัตร</span><b id="sum-card">–</b></div>
+    <div class="sum-side">
+      <div>เที่ยว<b id="sum-trips">–</b></div>
+      <div>เงินสด<b id="sum-cash">–</b></div>
+    </div>
+  </div>
+
+  <div class="set-switch" role="group" aria-label="กลุ่มรถ">
+    <button type="button" class="setbtn active" data-vg="main" aria-pressed="true">หลัก</button>
+    <button type="button" class="setbtn" data-vg="tr" aria-pressed="false">22w</button>
+    <button type="button" class="setbtn" data-vg="all" aria-pressed="false">ทั้งหมด</button>
+  </div>
+  <select id="f-vgroup" aria-hidden="true" tabindex="-1"><option value="main">หลัก</option><option value="tr">22w</option><option value="all">ทั้งหมด</option></select>
+
+  <div class="fields">
+    <div class="fld"><label for="f-date">วันที่</label><input type="date" id="f-date"></div>
+    <div class="fld"><label for="f-group">สายงาน</label><select id="f-group"><option value="__ALL__">ทั้งหมด</option></select></div>
+  </div>
+  <div class="row">
     <label class="opt"><input type="checkbox" id="f-onlyfuel" checked> เฉพาะที่มีค่าน้ำมัน</label>
-    <button class="btn primary" id="btn-load">โหลด</button>
-    <button class="btn save" id="btn-save" disabled>บันทึกรูป</button>
+    <button type="button" class="btn" id="btn-load">รีเฟรช</button>
   </div>
 
-  <div class="slip-scroll">
+  <div class="slip-scroll" id="slip-box">
     <div class="slip" id="slip">
       <div class="loading" id="slip-loading">กำลังโหลด...</div>
     </div>
   </div>
+  <div class="zoom-hint" id="zoom-hint" hidden></div>
+
+  <div class="savebar"><button type="button" class="btn save" id="btn-save" disabled>บันทึกรูปส่งคนขับ</button></div>
 </div>
 
 <script>
@@ -131,7 +167,7 @@ function monthOk(rows, month){
   for(var i=0;i<rows.length&&seen<40;i++){ seen++; if(rows[i].date.getMonth()+1===month)hit++; }
   return seen===0?false:(hit/seen)>=0.5;
 }
-var _loadKey='';
+var _loadKey='', _loadSeq=0;
 function loadMonth(dateStr, cb){
   var d=new Date(dateStr+'T00:00:00'); if(isNaN(d))d=new Date();
   var mo=d.getMonth()+1, mm=p2(mo);
@@ -140,9 +176,22 @@ function loadMonth(dateStr, cb){
   if(vg==='main'||vg==='all') tabs.push({name:mm,tr:false});
   if(vg==='tr'||vg==='all')   tabs.push({name:mm+'tr',tr:true},{name:mm+' tr',tr:true});
   var key=mm+'|'+vg;
+  var seq=++_loadSeq;   // an older, slower response must not overwrite a newer choice
   if(key===_loadKey && allRows.length){ cb(); return; }
   document.getElementById('slip').innerHTML='<div class="loading">กำลังโหลด...</div>';
-  Promise.all(tabs.map(function(t){return fetchTab(t.name).then(function(tab){return {def:t,rows:parseTab(tab)};});})).then(function(res){
+  showTotals(null); fitSlip();
+  document.getElementById('btn-save').disabled=true;
+  Promise.all(tabs.map(function(t){return fetchTab(t.name).then(function(tab){return {def:t,ok:!!tab,rows:parseTab(tab)};});})).then(function(res){
+    if(seq!==_loadSeq) return;
+    // a missing group would give a wrong total, so show an error instead of a partial slip
+    var mainFail=res.some(function(r){return !r.def.tr&&!r.ok;});
+    var tr=res.filter(function(r){return r.def.tr;});
+    var trFail=tr.length>0&&tr.every(function(r){return !r.ok;});
+    if(mainFail||trFail){
+      allRows=[]; _loadKey='';
+      document.getElementById('slip').innerHTML='<div class="empty">ดึงข้อมูลจากชีทไม่ได้ ตรวจอินเทอร์เน็ตแล้วกดรีเฟรช</div>';
+      fitSlip(); return;
+    }
     var rows=[], seenTr=false;
     res.forEach(function(r){
       if(!r.rows.length) return;
@@ -201,6 +250,31 @@ function render(){
   }
   document.getElementById('slip').innerHTML=h;
   document.getElementById('btn-save').disabled=!rows.length;
+  showTotals({date:isNaN(d)?'':'วัน'+thDay(d.getDay())+'ที่ '+d.getDate()+' '+thMonth(d.getMonth()),card:sumCard,cash:sumCash,trips:rows.length});
+  fitSlip();
+}
+
+function showTotals(t){
+  function set(id,v){document.getElementById(id).textContent=v;}
+  set('sum-date', t&&t.date?'น้ำมันเข้าบัตร '+t.date:'น้ำมันเข้าบัตร');
+  set('sum-card', t?fmtNum(t.card)+' ฿':'–');
+  set('sum-trips', t?t.trips:'–');
+  set('sum-cash', t?fmtNum(t.cash):'–');
+}
+
+// narrow screens: show the whole sheet shrunk to fit, tap to read it at full size
+var zoomed=false;
+function fitSlip(){
+  var box=document.getElementById('slip-box'), el=document.getElementById('slip'), hint=document.getElementById('zoom-hint');
+  el.style.zoom=''; box.classList.remove('fit','can-zoom','zoomed'); hint.hidden=true;
+  var avail=box.clientWidth, natural=el.offsetWidth;
+  if(!avail||natural<=avail+1) return;
+  box.classList.add('can-zoom');
+  hint.hidden=false;
+  hint.textContent=zoomed?'แตะใบเพื่อย่อให้เห็นทั้งแผ่น':'แตะใบเพื่อขยาย';
+  if(zoomed){box.classList.add('zoomed');return;}
+  box.classList.add('fit');
+  el.style.zoom=(avail/natural).toFixed(4);
 }
 
 function doLoad(){ loadMonth(document.getElementById('f-date').value, render); }
@@ -209,13 +283,20 @@ function saveImage(){
   var el=document.getElementById('slip');
   if(typeof html2canvas==='undefined'){if(window.TRRfx)TRRfx.toast('โหลดไลบรารีรูปไม่ได้ (ออฟไลน์?)',{type:'warn'});return;}
   var btn=document.getElementById('btn-save'); btn.disabled=true; btn.textContent='กำลังสร้างรูป...';
-  // full slip width, not the phone's: otherwise right-hand columns get cut off
-  var w=el.scrollWidth;
-  html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true,width:w,windowWidth:Math.max(w+60,window.innerWidth)}).then(function(canvas){
+  var ready=(document.fonts&&document.fonts.ready)||Promise.resolve();
+  var w;
+  ready.then(function(){
+    // capture at full size even while the preview is shrunk to fit
+    el.style.zoom=''; document.getElementById('slip-box').classList.remove('fit');
+    // full slip width, not the phone's: otherwise right-hand columns get cut off
+    w=el.scrollWidth;
+    return html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true,width:w,windowWidth:Math.max(w+60,window.innerWidth)});
+  }).then(function(canvas){
+    fitSlip();
     var dateStr=document.getElementById('f-date').value, grp=document.getElementById('f-group').value;
     var name='ใบแจ้งค่าน้ำมัน_'+dateStr+'_'+(grp==='__ALL__'?'ทั้งหมด':grp)+'.png';
     canvas.toBlob(function(blob){
-      btn.disabled=false; btn.textContent='บันทึกรูป';
+      btn.disabled=false; btn.textContent='บันทึกรูปส่งคนขับ';
       if(!blob){if(window.TRRfx)TRRfx.toast('บันทึกรูปไม่สำเร็จ',{type:'warn'});return;}
       var file; try{file=new File([blob],name,{type:'image/png'});}catch(e){}
       // phone/iPad: open the share sheet (send straight to LINE); desktop: download
@@ -223,7 +304,7 @@ function saveImage(){
         navigator.share({files:[file]}).catch(function(e){if(!e||e.name!=='AbortError')download(blob,name);});
       } else download(blob,name);
     },'image/png');
-  }).catch(function(e){btn.disabled=false; btn.textContent='บันทึกรูป'; if(window.TRRfx)TRRfx.toast('บันทึกรูปไม่สำเร็จ',{type:'warn'});});
+  }).catch(function(e){fitSlip(); btn.disabled=false; btn.textContent='บันทึกรูปส่งคนขับ'; if(window.TRRfx)TRRfx.toast('บันทึกรูปไม่สำเร็จ',{type:'warn'});});
 }
 function download(blob,name){
   var url=URL.createObjectURL(blob), a=document.createElement('a');
@@ -232,7 +313,23 @@ function download(blob,name){
   if(window.TRRfx)TRRfx.toast('บันทึกรูปแล้ว',{type:'ok'});
 }
 
-document.getElementById('btn-load').addEventListener('click',doLoad);
+document.getElementById('btn-load').addEventListener('click',function(){_loadKey='';doLoad();});   // always re-read the sheet
+Array.prototype.forEach.call(document.querySelectorAll('.setbtn'),function(b){
+  b.addEventListener('click',function(){
+    var sel=document.getElementById('f-vgroup');
+    if(sel.value===b.dataset.vg) return;
+    sel.value=b.dataset.vg;
+    Array.prototype.forEach.call(document.querySelectorAll('.setbtn'),function(o){
+      var on=o===b; o.classList.toggle('active',on); o.setAttribute('aria-pressed',on);
+    });
+    sel.dispatchEvent(new Event('change'));
+  });
+});
+document.getElementById('slip-box').addEventListener('click',function(){
+  if(!this.classList.contains('can-zoom')) return;
+  zoomed=!zoomed; fitSlip();
+});
+window.addEventListener('resize',fitSlip);
 document.getElementById('btn-save').addEventListener('click',saveImage);
 document.getElementById('f-group').addEventListener('change',render);
 document.getElementById('f-vgroup').addEventListener('change',doLoad);
