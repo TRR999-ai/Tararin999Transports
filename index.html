@@ -7,23 +7,21 @@
 <link rel="icon" type="image/png" href="./TRR999logo.png">
 <link rel="apple-touch-icon" href="./TRR999logo.png">
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#1B2770">
+<meta name="theme-color" content="#283C90">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="TRR999">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./glass.css?v=1">
-<link rel="stylesheet" href="./ui-fx.css?v=2">
+<link rel="stylesheet" href="./glass.css?v=2">
+<link rel="stylesheet" href="./ui-fx.css?v=3">
 <script>
 /* App version — bump on every deploy so you can tell if the live site updated */
-var APP_VERSION='v1.24.1 (2026-12-04)';
-/* Dark mode + accent — apply BEFORE render to prevent flash */
+var APP_VERSION='v2.0.0 (2026-12-04)';
+/* Dark mode — apply BEFORE render to prevent flash */
 (function(){
   if(localStorage.getItem('trr_dark_mode')==='1')
     document.documentElement.classList.add('dark');
-  var a=localStorage.getItem('trr_accent');
-  if(a&&a!=='ocean')document.documentElement.setAttribute('data-accent',a);
 })();
 document.addEventListener('DOMContentLoaded',function(){
   var el=document.getElementById('app-version');
@@ -180,7 +178,7 @@ html.dark #topbar{
 }
 .tb-menu-icon:hover{background:var(--glass-bg-subtle)}
 .tb-title{font-size:15px;font-weight:700;color:var(--text);letter-spacing:.4px}
-.pf-ic{display:none;font-style:normal}
+.pf-ic{display:none;font-style:normal;line-height:0}
 .net-badge{font-size:10px;line-height:1;color:var(--green,#16a34a);transition:color .3s;cursor:default}
 .net-badge.offline{color:var(--red,#dc2626)}
 .net-badge.offline::after{content:" ออฟไลน์";font-size:10px;font-weight:600;letter-spacing:0}
@@ -249,174 +247,12 @@ html.dark #topbar{
 }
 #frame-loader.show{display:flex}
 
-/* ── Orb backgrounds ── */
-@keyframes orbFloat1{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(18px,-22px) scale(1.04)}}
-@keyframes orbFloat2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-14px,18px) scale(1.06)}}
-@keyframes orbFloat3{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(12px,14px) scale(.96)}}
-.bg-orb{
-  position:absolute;border-radius:50%;filter:blur(90px);
-  opacity:.65;pointer-events:none;z-index:0;
-}
-html.dark .bg-orb{opacity:.22;filter:blur(110px)}
-.bg-orb-1{
-  width:680px;height:680px;top:-180px;right:-150px;
-  background:radial-gradient(circle,rgba(59,130,246,.65) 0%,rgba(14,165,233,.45) 45%,rgba(6,182,212,.22) 70%,transparent 85%);
-  animation:orbFloat1 12s ease-in-out infinite;
-}
-.bg-orb-2{
-  width:520px;height:520px;bottom:-150px;left:-110px;
-  background:radial-gradient(circle,rgba(96,165,250,.50) 0%,rgba(14,165,233,.42) 40%,rgba(6,182,212,.25) 70%,transparent 85%);
-  animation:orbFloat2 15s ease-in-out infinite;
-}
-.bg-orb-3{
-  width:360px;height:360px;top:38%;left:34%;
-  background:radial-gradient(circle,rgba(147,210,255,.60) 0%,rgba(59,130,246,.32) 55%,transparent 80%);
-  opacity:.5;
-  animation:orbFloat3 10s ease-in-out infinite;
-}
 
-/* ── Inner content ── */
-.content-inner{
-  position:relative;z-index:1;
-  padding:40px 40px 50px;
-  display:flex;flex-direction:column;align-items:center;
-  min-height:100%;
-}
-.portal-label{
-  font-size:10px;font-weight:700;letter-spacing:4px;
-  text-transform:uppercase;color:var(--accent);
-  margin-bottom:6px;text-align:center;
-}
-.portal-heading{
-  font-size:20px;font-weight:700;color:var(--text);
-  margin-bottom:4px;text-align:center;letter-spacing:.5px;
-}
-.portal-sub{
-  font-size:12px;color:var(--muted);margin-bottom:28px;text-align:center;
-}
 
-/* ══ Portal Cards ═════════════════════════════════════════════════════════ */
-.cards-row{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:0}
-.portal-card{
-  width:190px;
-  background:rgba(255,255,255,0.68);
-  backdrop-filter:blur(20px) saturate(160%);
-  -webkit-backdrop-filter:blur(20px) saturate(160%);
-  border-radius:22px;
-  overflow:hidden;cursor:pointer;text-decoration:none;color:inherit;
-  display:flex;flex-direction:column;
-  border:1px solid rgba(255,255,255,0.82);
-  box-shadow:0 8px 28px rgba(99,102,241,0.12),0 2px 8px rgba(99,102,241,0.06),inset 0 1.5px 0 rgba(255,255,255,0.95),inset 0 -1px 0 rgba(160,130,255,0.08);
-  transition:transform .22s cubic-bezier(.34,1.2,.64,1),box-shadow .22s ease;
-  will-change:transform;
-}
-html.dark .portal-card{
-  background:rgba(255,255,255,0.07);
-  border:1px solid rgba(255,255,255,0.13);
-  box-shadow:0 8px 28px rgba(0,0,0,0.45),0 2px 8px rgba(0,0,0,0.3),inset 0 1.5px 0 rgba(255,255,255,0.08);
-}
-.portal-card:hover{
-  transform:translateY(-8px) scale(1.025);
-  box-shadow:0 22px 54px rgba(59,130,246,0.22),0 8px 20px rgba(59,130,246,0.12),inset 0 1.5px 0 rgba(255,255,255,0.95);
-}
-/* Blue-family colored glow per card on hover */
-.cards-row .portal-card:nth-child(1):hover{box-shadow:0 22px 54px rgba(37,99,235,0.28),0 8px 20px rgba(37,99,235,0.14),inset 0 1.5px 0 rgba(255,255,255,0.95)}
-.cards-row .portal-card:nth-child(2):hover{box-shadow:0 22px 54px rgba(14,165,233,0.28),0 8px 20px rgba(14,165,233,0.14),inset 0 1.5px 0 rgba(255,255,255,0.95)}
-.cards-row .portal-card:nth-child(3):hover{box-shadow:0 22px 54px rgba(6,182,212,0.26),0 8px 20px rgba(6,182,212,0.13),inset 0 1.5px 0 rgba(255,255,255,0.95)}
-.cards-row .portal-card:nth-child(4):hover{box-shadow:0 22px 54px rgba(99,102,241,0.26),0 8px 20px rgba(99,102,241,0.13),inset 0 1.5px 0 rgba(255,255,255,0.95)}
-.cards-row .portal-card:nth-child(5):hover{box-shadow:0 22px 54px rgba(96,165,250,0.28),0 8px 20px rgba(96,165,250,0.14),inset 0 1.5px 0 rgba(255,255,255,0.95)}
-.cards-row .portal-card:nth-child(6):hover{box-shadow:0 22px 54px rgba(125,211,252,0.30),0 8px 20px rgba(125,211,252,0.15),inset 0 1.5px 0 rgba(255,255,255,0.95)}
-.cards-row .portal-card:nth-child(7):hover{box-shadow:0 22px 54px rgba(30,64,175,0.26),0 8px 20px rgba(30,64,175,0.13),inset 0 1.5px 0 rgba(255,255,255,0.95)}
-/* ── Icon area: colored gradient per card ── */
-.card-icon-area{
-  width:100%;height:108px;
-  display:flex;align-items:center;justify-content:center;
-  position:relative;overflow:hidden;color:#fff;
-}
-/* Top shine + bottom fade to card body */
-.card-icon-area::before{
-  content:'';position:absolute;top:0;left:0;right:0;height:50%;
-  background:linear-gradient(180deg,rgba(255,255,255,.28) 0%,transparent 100%);
-  pointer-events:none;z-index:1;
-}
-.card-icon-area::after{
-  content:'';position:absolute;bottom:0;left:0;right:0;height:28px;
-  background:linear-gradient(0deg,rgba(255,255,255,.22) 0%,transparent 100%);
-  pointer-events:none;z-index:1;
-}
-/* Per-card blue/cyan translucent gradients */
-.cards-row .portal-card:nth-child(1) .card-icon-area{background:linear-gradient(135deg,#60a5fa 0%,#2563eb 55%,#1e40af 100%)}
-.cards-row .portal-card:nth-child(2) .card-icon-area{background:linear-gradient(135deg,#38bdf8 0%,#0ea5e9 55%,#0284c7 100%)}
-.cards-row .portal-card:nth-child(3) .card-icon-area{background:linear-gradient(135deg,#22d3ee 0%,#06b6d4 55%,#0e7490 100%)}
-.cards-row .portal-card:nth-child(4) .card-icon-area{background:linear-gradient(135deg,#818cf8 0%,#6366f1 55%,#4338ca 100%)}
-.cards-row .portal-card:nth-child(5) .card-icon-area{background:linear-gradient(135deg,#93c5fd 0%,#60a5fa 55%,#3b82f6 100%)}
-.cards-row .portal-card:nth-child(6) .card-icon-area{background:linear-gradient(135deg,#7dd3fc 0%,#38bdf8 55%,#0284c7 100%)}
-.cards-row .portal-card:nth-child(7) .card-icon-area{background:linear-gradient(135deg,#1e3a8a 0%,#1e40af 55%,#1d4ed8 100%)}
 
-.card-icon-circle{
-  width:54px;height:54px;border-radius:var(--r-md);
-  background:rgba(255,255,255,.18);
-  border:1.5px solid rgba(255,255,255,.35);
-  display:flex;align-items:center;justify-content:center;
-  backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
-  position:relative;z-index:1;
-  transition:transform var(--t-md),background var(--t-md);
-  box-shadow:0 4px 16px rgba(0,0,0,.12);
-}
-.card-icon-circle svg{width:26px;height:26px;stroke:#fff;color:#fff}
-.portal-card:hover .card-icon-circle{
-  transform:scale(1.1);
-  background:rgba(255,255,255,.28);
-}
-.card-title{
-  font-size:13px;font-weight:700;color:var(--text);
-  letter-spacing:.3px;
-  text-align:center;padding:14px 12px 4px;line-height:1.5;
-}
-.card-sub-bar{
-  padding:0 12px 14px;
-  text-align:center;font-size:9px;font-weight:700;
-  color:var(--muted);letter-spacing:2.5px;text-transform:uppercase;
-  background:none;margin-top:0;
-}
 
-/* ══ Brand section ════════════════════════════════════════════════════════ */
-.brand-section{margin-top:50px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.brand-logo-row{display:flex;align-items:center;gap:14px}
-.brand-logo-icon{
-  width:50px;height:50px;border-radius:50%;
-  background:var(--glass-bg);
-  backdrop-filter:var(--blur-xs);-webkit-backdrop-filter:var(--blur-xs);
-  border:2px solid var(--glass-border);
-  overflow:hidden;display:flex;align-items:center;justify-content:center;
-  box-shadow:var(--glass-shadow);
-}
-.brand-logo-icon img{width:100%;height:100%;object-fit:cover}
-.brand-name-big{font-size:28px;font-weight:700;color:var(--text);letter-spacing:2px}
-.brand-tagline{font-size:13px;color:var(--muted);letter-spacing:.6px}
-.brand-contact-btn{
-  margin-top:6px;
-  background:linear-gradient(135deg,var(--primary2),var(--accent));
-  color:#fff;font-family:'Prompt',sans-serif;
-  font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;
-  padding:10px 34px;border-radius:var(--r-pill);border:none;cursor:pointer;
-  box-shadow:0 4px 18px rgba(59,130,246,.4);
-  transition:var(--t-md);
-}
-.brand-contact-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(59,130,246,.5)}
-.brand-icons{display:flex;gap:12px;margin-top:4px}
-.brand-icon-btn{
-  width:38px;height:38px;border-radius:50%;
-  background:var(--glass-bg);
-  backdrop-filter:var(--blur-xs);-webkit-backdrop-filter:var(--blur-xs);
-  border:1px solid var(--glass-border);
-  display:flex;align-items:center;justify-content:center;
-  font-size:17px;cursor:pointer;text-decoration:none;
-  box-shadow:var(--glass-shadow);
-  transition:var(--t-md);
-}
-.brand-icon-btn:hover{transform:scale(1.12);background:var(--glass-bg-strong);border-color:var(--accent)}
-.portal-footer{margin-top:24px;font-size:11px;color:var(--muted);text-align:center;letter-spacing:.3px}
+
+
 
 /* ══ Contact Modal ════════════════════════════════════════════════════════ */
 #contact-overlay{
@@ -474,12 +310,6 @@ html.dark .contact-row a,html.dark .contact-link{color:var(--accent2)}
   }
   html.dark #main{background:rgba(4,12,28,0.55);}
   #topbar{padding:0 16px;height:52px;border-radius:0}
-  .content-inner{padding:28px 18px 40px}
-  .cards-row{gap:14px}
-  .portal-card{width:170px}
-  .card-icon-area{height:86px}
-  .card-icon-circle{width:48px;height:48px}
-  .card-icon-circle svg{width:22px;height:22px}
 }
 @media(max-width:639px){
   #topbar{padding:0 12px;height:48px}
@@ -493,26 +323,9 @@ html.dark .contact-row a,html.dark .contact-link{color:var(--accent2)}
   .tb-left{min-width:0;flex:1;gap:4px}
   .tb-right{gap:6px;flex-shrink:0}
   .pf-badge-name{max-width:76px}
-  .content-inner{padding:20px 10px 30px}
-  .portal-heading{font-size:17px}
-  .cards-row{gap:10px}
-  .portal-card{width:calc(50% - 5px);min-width:130px}
-  .card-icon-area{height:78px}
-  .card-icon-circle{width:44px;height:44px}
-  .card-icon-circle svg{width:20px;height:20px}
-  .card-title{font-size:11.5px;padding:10px 8px 3px}
-  .card-sub-bar{padding:0 8px 10px;font-size:8.5px}
 }
 @media(max-width:480px){
   input,select,textarea{font-size:16px!important}
-  .portal-card{width:calc(50% - 4px);min-width:110px}
-  .card-icon-area{height:70px}
-  .card-icon-circle{width:40px;height:40px}
-  .card-icon-circle svg{width:18px;height:18px}
-  .card-title{font-size:10.5px;padding:8px 6px 2px}
-  .card-sub-bar{padding:0 6px 8px;letter-spacing:1.5px}
-  .content-inner{padding:14px 8px 20px}
-  .cards-row{gap:8px}
 }
 
 /* ═══ Theme pill toggle (sidebar footer) ══════════════════════════════════ */
@@ -530,18 +343,7 @@ html.dark .contact-row a,html.dark .contact-link{color:var(--accent2)}
 .sb-theme-label::before{content:'Light mode'}
 html.dark .sb-theme-label::before{content:'Dark mode'}
 .sb-copyright{font-size:10px;color:var(--muted);text-align:center;white-space:nowrap}
-/* Accent swatch picker */
-.sb-accent-row{display:flex;align-items:center;gap:7px;margin-top:11px;flex-wrap:wrap}
-.acc-sw{
-  width:20px;height:20px;border-radius:50%;cursor:pointer;padding:0;
-  background:var(--sw);border:2px solid transparent;
-  box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .15s,border-color .15s;
-  position:relative;
-}
-.acc-sw:hover{transform:scale(1.18)}
-.acc-sw.active{border-color:var(--white);box-shadow:0 0 0 2px var(--sw),0 1px 4px rgba(0,0,0,.25)}
-html.dark .acc-sw.active{border-color:#0b1530}
-#sidebar.sb-collapsed .sb-accent-row{display:none}
+
 /* Override glass.css FAB → pill in sidebar */
 #dark-toggle{
   position:static;
@@ -803,6 +605,73 @@ html.dark .pf-orb{opacity:.22}
 .cmdk-empty{padding:26px;text-align:center;color:var(--muted);font-size:13px;}
 .cmdk-foot{display:flex;gap:16px;padding:9px 16px;border-top:1px solid var(--glass-border-sm,rgba(0,0,0,0.07));font-size:11px;color:var(--muted);}
 .cmdk-foot kbd{font-family:inherit;border:1px solid var(--glass-border-sm,rgba(0,0,0,0.14));border-radius:4px;padding:1px 5px;margin-right:2px;font-size:10px;}
+
+/* ══════════════════════════════════════════════════════════════════════
+   Shell: flat surfaces, hairline borders, today-first home
+══════════════════════════════════════════════════════════════════════ */
+:root{--sidebar-w:232px}
+html body,html.dark body{background:var(--canvas);padding:0;gap:0;font-size:14px}
+html #sidebar,html.dark #sidebar{height:100vh;height:100dvh;background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-right:1px solid var(--line);border-radius:0;box-shadow:none}
+html #main,html.dark #main{height:100vh;height:100dvh;background:var(--canvas);backdrop-filter:none;-webkit-backdrop-filter:none;border:0;border-radius:0;box-shadow:none}
+html #topbar,html.dark #topbar{background:var(--surface);border-bottom:1px solid var(--line);border-radius:0;box-shadow:none}
+.sb-logo{flex-direction:row;justify-content:flex-start;gap:10px;padding:16px 18px 10px;border-bottom:0}
+.sb-icon,.sb-icon:hover{width:36px;height:36px;border:0;box-shadow:none}
+.sb-name{color:var(--text);font-size:16px;letter-spacing:.2px}
+.sb-sub{display:none}
+.nav-item{margin:1px 10px;padding:9px 12px;border-left:0;border-radius:12px;font-size:14px;gap:13px;min-height:40px}
+.nav-item.active{border-left:0;font-weight:700}
+.nav-icon svg{width:20px;height:20px;stroke-width:1.7}
+.nav-section-label{text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;padding:14px 22px 4px}
+@media(min-width:900px){#sidebar.sb-collapsed .sb-logo{justify-content:center;padding:16px 0 10px}#sidebar.sb-collapsed .nav-item{margin:1px 8px}}
+.tb-title{font-size:16px;letter-spacing:0}
+.pf-badge{border-radius:99px;background:var(--surface)}
+.pf-badge-av{border-radius:50%}
+html #frame-skeleton{background:var(--canvas)}
+html #profile-overlay,html.dark #profile-overlay{background:var(--canvas)}
+.pf-orb{display:none}
+
+/* ── Home ── */
+.hm{display:grid;grid-template-columns:minmax(0,640px);gap:24px;justify-content:center;align-items:start;padding:20px 20px 28px}
+.hm-hello h1{font-size:22px;font-weight:700;line-height:1.35;color:var(--text)}
+.hm-hello p{color:var(--muted);font-size:13.5px;margin-bottom:14px}
+.hm-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:16px}
+.hm-card>header{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:13px 16px 10px}
+.hm-card>header h2{font-size:16px;font-weight:700;color:var(--text)}
+.hm-card>header span{color:var(--muted);font-size:13px}
+.hm-row{display:flex;justify-content:space-between;gap:12px;padding:9px 16px;border-top:1px solid var(--line);color:var(--text)}
+.hm-row em{font-style:normal;color:var(--muted);margin-left:8px;font-size:13px}
+.hm-row b{font-weight:600}
+.hm-total{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 16px;background:#283C90;color:#fff}
+html.dark .hm-total{background:#22306B}
+.hm-total b{font-size:26px;font-weight:700}
+.hm-quick{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px 8px}
+.hm-q{display:flex;flex-direction:column;align-items:center;gap:7px;padding:6px 2px;border:0;border-radius:12px;background:none;color:var(--text);font:inherit;font-size:12.5px;line-height:1.3;text-align:center;cursor:pointer}
+.hm-q:hover{background:var(--tint)}
+.hm-q i{width:52px;height:52px;border-radius:18px;background:var(--tint);color:var(--accent);display:grid;place-items:center}
+.hm-q svg{width:24px;height:24px}
+.hm-job{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:11px 16px;border-top:1px solid var(--line);color:var(--text)}
+.hm-plate{grid-row:1/3;min-width:80px;padding:3px 7px;text-align:center;font-weight:700;font-size:13.5px;color:#111;background:#FAB414;border:1.5px solid #111;border-radius:6px;box-shadow:inset 0 0 0 1.5px #FAB414,inset 0 0 0 2.5px rgba(0,0,0,.35)}
+.hm-job strong{font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-job .hm-route{grid-column:2;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hm-job .hm-amt{grid-column:3;grid-row:1/3;color:var(--money);font-weight:700;font-size:16px}
+.hm-more{width:100%;padding:13px;border:0;border-top:1px solid var(--line);background:none;color:var(--accent);font:inherit;font-weight:600;cursor:pointer}
+.hm-state{padding:24px 16px;border-top:1px solid var(--line);color:var(--muted);text-align:center}
+.hm-side{display:none}
+.hm-foot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 16px;padding:6px 0;color:var(--muted);font-size:12px}
+.hm-foot button{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:40px}
+@media(min-width:1260px){.hm{grid-template-columns:minmax(0,640px) 300px}.hm-side{display:block;position:sticky;top:20px}}
+@media(max-width:639px){.hm{padding:14px 12px 20px}}
+
+/* ── Bottom tab bar (phones) ── */
+#tabbar{display:none}
+@media(max-width:719px){
+  #tabbar{display:grid;grid-template-columns:repeat(5,1fr);flex-shrink:0;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0)}
+  #tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:7px 0 6px;border:0;background:none;color:var(--muted);font:inherit;font-size:11px;white-space:nowrap;cursor:pointer}
+  #tabbar button[aria-current]{color:var(--accent);font-weight:700}
+  #tabbar svg{width:23px;height:23px}
+  .tb-menu-icon{display:none!important}
+  html #toast{bottom:80px!important}
+}
 </style>
 <!-- Firebase SDK -->
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -824,10 +693,10 @@ html.dark .pf-orb{opacity:.22}
   </div>
 
   <nav class="sb-nav">
-    <div class="nav-section-label">MAIN</div>
-    <div class="nav-item active" data-page="home" title="Portal" onclick="navHome()">
+    <div class="nav-section-label">งานประจำ</div>
+    <div class="nav-item active" data-page="home" title="หน้าแรก" onclick="navHome()">
       <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
-      <span class="nav-label">Portal</span>
+      <span class="nav-label">หน้าแรก</span>
     </div>
     <div class="nav-item" data-page="./project1/transport.html" title="งานขนส่ง" onclick="navTo('./project1/transport.html','งานขนส่ง')">
       <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></span>
@@ -846,7 +715,7 @@ html.dark .pf-orb{opacity:.22}
       <span class="nav-label">ใบแจ้งค่าน้ำมัน</span>
     </div>
 
-    <div class="nav-section-label">ANALYTICS</div>
+    <div class="nav-section-label">ดูข้อมูล</div>
     <div class="nav-item" data-page="./priceboard/index.html" title="กระดานราคา" onclick="navTo('./priceboard/index.html','กระดานราคา')">
       <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></span>
       <span class="nav-label">กระดานราคา</span>
@@ -856,7 +725,7 @@ html.dark .pf-orb{opacity:.22}
       <span class="nav-label">Fleet View</span>
     </div>
 
-    <div class="nav-section-label">SUPPORT</div>
+    <div class="nav-section-label">อื่นๆ</div>
     <div class="nav-item" id="nav-audit" data-page="./audit/index.html" title="บันทึกการใช้งาน" onclick="navTo('./audit/index.html','บันทึกการใช้งาน')" style="display:none;">
       <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></span>
       <span class="nav-label">บันทึกการใช้งาน</span>
@@ -888,14 +757,6 @@ html.dark .pf-orb{opacity:.22}
       <span class="sb-theme-label"></span>
       <button id="dark-toggle" aria-label="Toggle dark mode"></button>
     </div>
-    <div class="sb-accent-row" id="accent-row" title="เลือกสีธีม">
-      <button class="acc-sw" data-accent="ocean"   style="--sw:#3b82f6" aria-label="สีฟ้า"></button>
-      <button class="acc-sw" data-accent="teal"    style="--sw:#0891b2" aria-label="สีเขียวน้ำทะเล"></button>
-      <button class="acc-sw" data-accent="violet"  style="--sw:#7c3aed" aria-label="สีม่วง"></button>
-      <button class="acc-sw" data-accent="emerald" style="--sw:#059669" aria-label="สีเขียว"></button>
-      <button class="acc-sw" data-accent="rose"    style="--sw:#e11d48" aria-label="สีชมพู"></button>
-      <button class="acc-sw" data-accent="sunset"  style="--sw:#ea580c" aria-label="สีส้ม"></button>
-    </div>
     <div class="sb-copyright">© 2026 TARARIN 999 · <span id="app-version"></span></div>
   </div>
 </aside>
@@ -906,114 +767,56 @@ html.dark .pf-orb{opacity:.22}
   <header id="topbar">
     <div class="tb-left">
       <span class="tb-menu-icon" onclick="toggleSidebar()">☰</span>
-      <span class="tb-title">User Portal</span>
+      <span class="tb-title">หน้าแรก</span>
       <span id="net-badge" class="net-badge" title="สถานะการเชื่อมต่อ">●</span>
     </div>
     <div class="tb-right">
-      <span class="tb-badge">ระบบบริหารจัดการ</span>
       <div class="pf-badge" title="โปรไฟล์ปัจจุบัน">
         <div class="pf-badge-av" id="hdr-pf-av"></div>
         <span class="pf-badge-name" id="hdr-pf-name">—</span>
       </div>
-      <button class="pf-switch-btn" onclick="openCurrentPfEdit()" title="แก้ไขโปรไฟล์" aria-label="แก้ไขโปรไฟล์"><i class="pf-ic">✏️</i><span>แก้ไขโปรไฟล์</span></button>
-      <button class="pf-switch-btn" onclick="switchProfile()" title="เปลี่ยนโปรไฟล์" aria-label="เปลี่ยนโปรไฟล์"><i class="pf-ic">🔁</i><span>เปลี่ยนโปรไฟล์</span></button>
+      <button class="pf-switch-btn" onclick="openCurrentPfEdit()" title="แก้ไขโปรไฟล์" aria-label="แก้ไขโปรไฟล์"><i class="pf-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></i><span>แก้ไขโปรไฟล์</span></button>
+      <button class="pf-switch-btn" onclick="switchProfile()" title="เปลี่ยนโปรไฟล์" aria-label="เปลี่ยนโปรไฟล์"><i class="pf-ic"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg></i><span>เปลี่ยนโปรไฟล์</span></button>
     </div>
   </header>
 
   <div id="content">
     <div id="portal-home">
-    <div class="bg-orb bg-orb-1"></div>
-    <div class="bg-orb bg-orb-2"></div>
-    <div class="bg-orb bg-orb-3"></div>
-
-    <div class="content-inner">
-      <p class="portal-label">TARARIN 999 TRANSPORT</p>
-      <h2 class="portal-heading">เลือกระบบที่ต้องการ</h2>
-      <p class="portal-sub">ระบบบริหารจัดการครบวงจร</p>
-
-      <div class="cards-row">
-
-        <!-- ── งานขนส่ง ── -->
-        <div class="portal-card" onclick="navTo('./project1/transport.html','งานขนส่ง')">
-          <div class="card-icon-area">
-            <div class="card-icon-circle"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg></div>
-          </div>
-          <div class="card-title">ระบบจัดการ<br>งานขนส่ง</div>
-          <div class="card-sub-bar">TRANSPORT</div>
+    <div class="hm">
+      <div>
+        <div class="hm-hello">
+          <h1 id="hm-date">วันนี้</h1>
+          <p id="hm-sub">กำลังดึงข้อมูลจากชีท</p>
         </div>
 
-        <!-- ── Fleet Card ── -->
-        <div class="portal-card" onclick="navTo('./project2/index.html','Fleet Card')">
-          <div class="card-icon-area">
-            <div class="card-icon-circle"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg></div>
-          </div>
-          <div class="card-title">Fleet Card<br>Batch Update</div>
-          <div class="card-sub-bar">CARRIER WEB</div>
-        </div>
+        <section class="hm-card">
+          <header><h2>น้ำมันเข้าบัตร</h2><span>แยกตามสายงาน</span></header>
+          <div id="hm-groups"><div class="hm-state">กำลังโหลด…</div></div>
+          <div class="hm-total"><span>รวมวันนี้</span><b id="hm-total">–</b></div>
+        </section>
 
-        <!-- ── TRR Fuel ── -->
-        <div class="portal-card" onclick="navTo('./trr.html','ต้นทุนน้ำมัน')">
-          <div class="card-icon-area">
-            <div class="card-icon-circle"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></div>
-          </div>
-          <div class="card-title">ต้นทุนน้ำมัน<br>TRR Transport</div>
-          <div class="card-sub-bar">FUEL MANAGER</div>
-        </div>
+        <section class="hm-card hm-quick" id="hm-quick" aria-label="เมนูลัด"></section>
 
-        <!-- ── Fuel slip ── -->
-        <div class="portal-card" onclick="navTo('./fuelslip/index.html','ใบแจ้งค่าน้ำมัน')">
-          <div class="card-icon-area">
-            <div class="card-icon-circle"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></div>
-          </div>
-          <div class="card-title">ใบแจ้ง<br>ค่าน้ำมัน</div>
-          <div class="card-sub-bar">FUEL SLIP</div>
-        </div>
+        <section class="hm-card">
+          <header><h2>เที่ยววิ่ง</h2><span>เรียงยอดมากไปน้อย</span></header>
+          <div id="hm-jobs"><div class="hm-state">กำลังโหลด…</div></div>
+          <button type="button" class="hm-more" id="hm-more" hidden>ดูทุกเที่ยว</button>
+        </section>
 
-        <!-- ── Price Board ── -->
-        <div class="portal-card" onclick="navTo('./priceboard/index.html','กระดานราคา')">
-          <div class="card-icon-area">
-            <div class="card-icon-circle"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
-          </div>
-          <div class="card-title">กระดานราคา<br>ขนส่ง 6 ล้อ</div>
-          <div class="card-sub-bar">PRICE BOARD</div>
-        </div>
-
-        <!-- ── Fleet View ── -->
-        <div class="portal-card" onclick="navTo('./fleet_view/index.html','Fleet View')">
-          <div class="card-icon-area">
-            <div class="card-icon-circle"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></div>
-          </div>
-          <div class="card-title">Fleet<br>Dashboard</div>
-          <div class="card-sub-bar">FLEET VIEW</div>
-        </div>
-
-        <!-- ── Help ── -->
-        <div class="portal-card" onclick="navTo('./help.html','คู่มือการใช้งาน')">
-          <div class="card-icon-area">
-            <div class="card-icon-circle"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-          </div>
-          <div class="card-title">คู่มือ<br>การใช้งาน</div>
-          <div class="card-sub-bar">USER GUIDE</div>
-        </div>
-
-      </div>
-
-      <!-- ── Brand section ── -->
-      <div class="brand-section">
-        <div class="brand-logo-row">
-          <div class="brand-logo-icon"><img src="./TRR999logo.png" alt="TRR999"></div>
-          <div class="brand-name-big">TARARIN 999</div>
-        </div>
-        <div class="brand-tagline">ธรารินทร์ 999 ขนส่ง จำกัด — ส่งความสำเร็จ สู่ธุรกิจคุณ</div>
-        <button class="brand-contact-btn" onclick="document.getElementById('contact-overlay').classList.add('show')">CONTACT US</button>
-        <div class="brand-icons">
-          <a class="brand-icon-btn" title="โทรศัพท์" href="tel:0857613929"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.9 14.18a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.81 3.5h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 11a16 16 0 0 0 4.91 4.91l1.86-1.96a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></a>
-          <a class="brand-icon-btn" title="Email" href="mailto:Pu_kanittha2529@hotmail.co.th"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></a>
-          <div class="brand-icon-btn" title="ที่อยู่" onclick="document.getElementById('contact-overlay').classList.add('show')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg></div>
+        <div class="hm-foot">
+          <span>©2026 บริษัท ธรารินทร์ 999 ขนส่ง จำกัด</span>
+          <button type="button" onclick="document.getElementById('contact-overlay').classList.add('show')">ติดต่อเรา</button>
         </div>
       </div>
-
-      <p class="portal-footer">©2026 บริษัท ธรารินทร์ 999 ขนส่ง จำกัด — TARARIN 999 TRANSPORT CO.,LTD.</p>
+      <aside class="hm-side">
+        <section class="hm-card">
+          <header><h2>สรุปวันนี้</h2></header>
+          <div class="hm-row"><span>เที่ยววิ่ง</span><b id="hm-trips">–</b></div>
+          <div class="hm-row"><span>รถออกงาน</span><b id="hm-trucks">–</b></div>
+          <div class="hm-row"><span>ระยะทางรวม (กม.)</span><b id="hm-km">–</b></div>
+          <div class="hm-row"><span>เงินสด (บาท)</span><b id="hm-cash">–</b></div>
+        </section>
+      </aside>
     </div>
     </div><!-- /#portal-home -->
     <div id="top-bar"><div class="tb-fill"></div></div>
@@ -1029,6 +832,14 @@ html.dark .pf-orb{opacity:.22}
     <div id="frame-loader">กำลังโหลด...</div>
     <div id="frame-pool"></div>
   </div>
+
+  <nav id="tabbar" aria-label="เมนูหลัก">
+    <button type="button" data-tab="home" aria-current="page" onclick="navHome()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 11 9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1Z"/></svg><span>หน้าแรก</span></button>
+    <button type="button" data-tab="./project1/transport.html" onclick="navTo('./project1/transport.html','งานขนส่ง')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>งานขนส่ง</span></button>
+    <button type="button" data-tab="./project2/index.html" onclick="navTo('./project2/index.html','Fleet Card')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/></svg><span>Fleet Card</span></button>
+    <button type="button" data-tab="./fuelslip/index.html" onclick="navTo('./fuelslip/index.html','ใบแจ้งค่าน้ำมัน')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/></svg><span>ใบแจ้งน้ำมัน</span></button>
+    <button type="button" data-tab="more" onclick="toggleSidebar()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>เพิ่มเติม</span></button>
+  </nav>
 
 </div>
 
@@ -1164,33 +975,6 @@ html.dark .pf-orb{opacity:.22}
   window.addEventListener('storage',function(e){if(e.key===key)apply(e.newValue==='1');});
 })();
 
-// ── Accent theme picker ──────────────────────────────────────────────────
-(function(){
-  var key='trr_accent';
-  function applyAccent(a){
-    if(a&&a!=='ocean')document.documentElement.setAttribute('data-accent',a);
-    else document.documentElement.removeAttribute('data-accent');
-    // broadcast to open iframe
-    if(window.broadcastToFrames)broadcastToFrames({type:'trr_accent',accent:a});
-  }
-  function markActive(a){
-    document.querySelectorAll('.acc-sw').forEach(function(b){
-      b.classList.toggle('active',b.getAttribute('data-accent')===(a||'ocean'));
-    });
-  }
-  var saved=localStorage.getItem(key)||'ocean';
-  applyAccent(saved);
-  document.addEventListener('DOMContentLoaded',function(){
-    markActive(saved);
-    var row=document.getElementById('accent-row');
-    if(row)row.addEventListener('click',function(e){
-      var b=e.target.closest('.acc-sw');if(!b)return;
-      var a=b.getAttribute('data-accent');
-      applyAccent(a);localStorage.setItem(key,a);markActive(a);
-    });
-  });
-  window.addEventListener('storage',function(e){if(e.key===key){applyAccent(e.newValue||'ocean');markActive(e.newValue||'ocean');}});
-})();
 </script>
 
 <script>
@@ -1482,6 +1266,7 @@ function clearFramePool(){ var p=document.getElementById('frame-pool'); if(p)p.i
 function navTo(page, title) {
   var pool   = document.getElementById('frame-pool');
   var loader = document.getElementById('frame-loader');
+  setTab(page);
   document.getElementById('portal-home').style.display = 'none';
   pool.classList.add('show');
   document.querySelector('.tb-title').textContent = title || 'TRR Portal';
@@ -1603,15 +1388,19 @@ function evictOldestFrame(pool){
   var victim = frames.find(function(f){ return !f.classList.contains('active'); });
   if (victim) victim.parentNode.removeChild(victim);
 }
-function animateHomeCards(){ if(window.TRRfx)TRRfx.stagger('.cards-row .portal-card',70); }
+function setTab(page){
+  var tabs=document.querySelectorAll('#tabbar button'), hit=false;
+  tabs.forEach(function(b){var on=b.getAttribute('data-tab')===page;if(on)hit=true;if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});
+  if(!hit){var m=document.querySelector('#tabbar [data-tab="more"]');if(m)m.setAttribute('aria-current','page');}
+}
 function navHome() {
+  setTab('home'); loadHome();
   document.getElementById('frame-pool').classList.remove('show');
   trrFrames().forEach(function(f){ f.classList.remove('active'); });
   document.getElementById('frame-loader').classList.remove('show');
   topbarDone();
   document.getElementById('portal-home').style.display = '';
-  animateHomeCards();
-  document.querySelector('.tb-title').textContent = 'User Portal';
+  document.querySelector('.tb-title').textContent = 'หน้าแรก';
   document.querySelectorAll('.nav-item').forEach(function(el){ el.classList.remove('active'); });
   var homeItem = document.querySelector('.nav-item[data-page="home"]');
   if (homeItem) homeItem.classList.add('active');
@@ -1628,7 +1417,6 @@ function enterPortal(pf){
   localStorage.setItem(SES_KEY,LEGACY_TOKEN);
   document.getElementById('profile-overlay').style.display='none';
   updateHeaderProfile(pf);
-  if(document.getElementById('portal-home').style.display!=='none')setTimeout(animateHomeCards,60);
   prefetchPages();
   if(window.TRRAudit)TRRAudit.log('portal','login','เข้าใช้งานในชื่อ '+pf.name);
   // Profile changed → evict cached frames so pages reload fresh with new identity
@@ -1675,7 +1463,6 @@ function checkAuth(){
     localStorage.setItem(PW_KEY,LEGACY_TOKEN);localStorage.setItem(SES_KEY,LEGACY_TOKEN);
     document.getElementById('profile-overlay').style.display='none';
     updateHeaderProfile(pf);
-    if(document.getElementById('portal-home').style.display!=='none')setTimeout(animateHomeCards,80);
     prefetchPages();
     // Pull from Firebase first, then push back if local edits are newer
     if(!_pfSyncing){
@@ -1896,6 +1683,79 @@ function cmdkScroll(){
 window.addEventListener('message',function(e){if(e.data&&e.data.type==='trr_cmdk')openCmdk();});
 // Iframe pages request "back to portal home" here (avoids nested portal)
 window.addEventListener('message',function(e){if(e.data&&e.data.type==='trr_gohome')navHome();});
+
+// ══ Home: today's fuel and trips (read-only, from the transport sheet) ══════
+var HOME_SHEET='1HC2aGOvAUx-s82kBi2cMU-8U3k4POiqn7IXYeWr-C4c';
+var _homeAt=0;
+function hmEl(id){return document.getElementById(id);}
+function hmNum(n){return Math.round(n).toLocaleString('en-US');}
+function loadHome(){
+  if(Date.now()-_homeAt<180000)return;          // refresh at most every 3 minutes
+  _homeAt=Date.now();
+  var now=new Date(), mm=('0'+(now.getMonth()+1)).slice(-2);
+  hmEl('hm-date').textContent=now.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
+  var cb='trrHome_'+_homeAt, s=document.createElement('script');
+  function done(){clearTimeout(t);delete window[cb];if(s.parentNode)s.parentNode.removeChild(s);}
+  function fail(){done();_homeAt=0;hmEl('hm-sub').textContent='โหลดชีทไม่สำเร็จ เปิดหน้าแรกอีกครั้งเพื่อลองใหม่';
+    hmEl('hm-groups').innerHTML=hmEl('hm-jobs').innerHTML='<div class="hm-state">ไม่มีข้อมูล</div>';}
+  var t=setTimeout(fail,15000);
+  window[cb]=function(res){
+    done();
+    var jobs=[];
+    (((res||{}).table||{}).rows||[]).forEach(function(r){
+      function v(i){var c=(r.c||[])[i];return c&&c.v!=null?c.v:'';}
+      var m=String(v(0)).match(/Date\((\d+),(\d+),(\d+)/);
+      // exact day match also rejects gviz's default sheet when the month tab is missing
+      if(!m||+m[1]!==now.getFullYear()||+m[2]!==now.getMonth()||+m[3]!==now.getDate()||!String(v(2)).trim())return;
+      jobs.push({name:String(v(1)).trim(),plate:String(v(2)).trim(),group:String(v(3)).trim()||'อื่นๆ',job:String(v(4)).trim(),km:+v(5)||0,card:Math.round(+v(9)||0),cash:Math.round(+v(10)||0)});
+    });
+    renderHome(jobs);
+  };
+  s.onerror=fail;
+  s.src='https://docs.google.com/spreadsheets/d/'+HOME_SHEET+'/gviz/tq?tqx=out:json;responseHandler:'+cb+'&sheet='+mm+'&_cb='+_homeAt;
+  document.head.appendChild(s);
+}
+function renderHome(jobs){
+  var paid=jobs.filter(function(j){return j.card>0;}).sort(function(a,b){return b.card-a.card;});
+  var total=0, g={}, trucks={}, km=0, cash=0;
+  paid.forEach(function(j){total+=j.card;g[j.group]=g[j.group]||{n:0,sum:0};g[j.group].n++;g[j.group].sum+=j.card;});
+  jobs.forEach(function(j){trucks[j.plate]=1;km+=j.km;cash+=j.cash;});
+  hmEl('hm-sub').textContent=jobs.length?paid.length+' เที่ยวที่เติมน้ำมันแล้ว':'ยังไม่มีงานของวันนี้ในชีท';
+  var keys=Object.keys(g).sort(function(a,b){return g[b].sum-g[a].sum;});
+  hmEl('hm-groups').innerHTML=keys.length?keys.map(function(k){return '<div class="hm-row"><span>'+escHtml(k)+'<em>'+g[k].n+' เที่ยว</em></span><b>'+hmNum(g[k].sum)+'</b></div>';}).join(''):'<div class="hm-state">ยังไม่มียอดน้ำมันวันนี้</div>';
+  hmEl('hm-total').textContent=hmNum(total)+' ฿';
+  function list(n){
+    hmEl('hm-jobs').innerHTML=paid.slice(0,n).map(function(j){return '<div class="hm-job"><span class="hm-plate">'+escHtml(j.plate)+'</span><strong>'+escHtml(j.name)+'</strong><span class="hm-amt">'+hmNum(j.card)+'</span><span class="hm-route">'+escHtml(j.job)+'</span></div>';}).join('')||'<div class="hm-state">ยังไม่มีเที่ยววิ่ง</div>';
+  }
+  list(6);
+  var more=hmEl('hm-more');more.hidden=paid.length<=6;more.onclick=function(){list(paid.length);more.hidden=true;};
+  hmEl('hm-trips').textContent=jobs.length;
+  hmEl('hm-trucks').textContent=Object.keys(trucks).length;
+  hmEl('hm-km').textContent=hmNum(km);
+  hmEl('hm-cash').textContent=hmNum(cash);
+}
+(function(){
+  var I={truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>',
+    card:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 10h18M7 15h4"/>',
+    slip:'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2Z"/><path d="M9 8h6M9 12h6"/>',
+    drop:'<path d="M12 3s6.500 6.6 6.500 11.200a6.500 6.500 0 0 1-13 0C5.500 9.600 12 3 12 3Z"/>',
+    tag:'<path d="M3 12V4h8l10 10-8 8Z"/><circle cx="8" cy="9" r="1.3"/>',
+    eye:'<path d="M2 12s3.500-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="2.800"/>',
+    help:'<circle cx="12" cy="12" r="9"/><path d="M9.500 9.200a2.600 2.600 0 0 1 5 .9c0 1.800-2.500 2.100-2.500 3.800M12 17.200h.01"/>',
+    game:'<path d="M7 8h10a5 5 0 0 1 5 5v1a3 3 0 0 1-5.400 1.800L15 14H9l-1.600 1.800A3 3 0 0 1 2 14v-1a5 5 0 0 1 5-5Z"/><path d="M7 11v3M5.500 12.500h3"/>'};
+  var Q=[['truck','งานขนส่ง','./project1/transport.html','งานขนส่ง'],['card','Fleet Card','./project2/index.html','Fleet Card'],
+    ['slip','ใบแจ้งน้ำมัน','./fuelslip/index.html','ใบแจ้งค่าน้ำมัน'],['drop','ต้นทุนน้ำมัน','./trr.html','ต้นทุนน้ำมัน'],
+    ['tag','กระดานราคา','./priceboard/index.html','กระดานราคา'],['eye','Fleet View','./fleet_view/index.html','Fleet View'],
+    ['help','คู่มือ','./help.html','คู่มือการใช้งาน'],['game','เกม','./games/index.html','เกมวงเหล้า']];
+  var box=hmEl('hm-quick');
+  Q.forEach(function(q){
+    var b=document.createElement('button');b.type='button';b.className='hm-q';
+    b.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+I[q[0]]+'</svg></i>'+q[1];
+    b.onclick=function(){navTo(q[2],q[3]);};
+    box.appendChild(b);
+  });
+  loadHome();
+})();
 
 // ══ Sidebar ═══════════════════════════════════════════════════════════════
 function toggleSidebar() {

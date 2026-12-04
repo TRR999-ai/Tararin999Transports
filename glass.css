@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap');
 /* ═══════════════════════════════════════════════════════════════════
    LIQUID GLASS DESIGN SYSTEM — TARARIN 999
    Blue / White palette · No gold · Light & Dark mode
@@ -306,3 +307,47 @@ html.dark .input-glass::placeholder { color: var(--muted); }
   transform: scale(1.12) rotate(12deg);
   box-shadow: var(--glass-shadow-lg);
 }
+
+
+/* ═══════════════════════════════════════════════════════════════════
+   TARARIN 999 theme — transport + finance, flat surfaces
+   Brand navy #283C90 and plate yellow #FAB414 (from the logo).
+   Scoped away from .keep-theme so the party games keep their look.
+═══════════════════════════════════════════════════════════════════ */
+html:not(.keep-theme){
+  --primary:#1F2F73; --primary2:#283C90; --primary3:#3A52B4;
+  --accent:#283C90; --accent2:#3A52B4; --accent3:#AAB6E4; --accent-dark:#1F2F73;
+  --plate:#FAB414; --money:#0B8A4A;
+  --surface:#FFFFFF; --canvas:#F6F7F9; --line:#E4E7EC; --tint:#EEF1FB;
+  --bg-from:#F6F7F9; --bg-mid:#F6F7F9; --bg-to:#F6F7F9;
+  --glass-bg:#FFFFFF; --glass-bg-strong:#FFFFFF; --glass-bg-subtle:#F2F4F7; --glass-bg-card:#FFFFFF;
+  --glass-border:#E4E7EC; --glass-border-sm:#E4E7EC;
+  --glass-shadow:0 1px 2px rgba(16,24,40,.06); --glass-shadow-lg:0 8px 24px rgba(16,24,40,.12);
+  --glass-inset:0 0 0 0 transparent;
+  --blur:none; --blur-sm:none; --blur-xs:none;
+  --text:#121826; --text2:#344054; --muted:#667085; --border:#E4E7EC;
+  --sb-bg:#FFFFFF; --sb-item-hover:#F2F4F7; --sb-item-active:#EEF1FB;
+  --sb-text:#344054; --sb-text-hover:#121826; --sb-text-active:#283C90; --sb-accent:#283C90;
+  --input-bg:#FFFFFF; --input-border:#D0D5DD; --input-focus:#283C90;
+  --badge-bg:#EEF1FB; --badge-border:#D5DBF3; --badge-text:#283C90;
+  --green:#0B8A4A; --green-bg:rgba(11,138,74,.10);
+}
+html.dark:not(.keep-theme){
+  --primary:#5A72D8; --primary2:#4C63C4; --primary3:#8FA2F5;
+  --accent:#8FA2F5; --accent2:#AEBCF8; --accent3:#4C63C4; --accent-dark:#5A72D8;
+  --money:#3ECB84;
+  --surface:#121824; --canvas:#0A0E15; --line:#222B3A; --tint:#1A2236;
+  --bg-from:#0A0E15; --bg-mid:#0A0E15; --bg-to:#0A0E15;
+  --glass-bg:#121824; --glass-bg-strong:#18202F; --glass-bg-subtle:#161E2C; --glass-bg-card:#121824;
+  --glass-border:#222B3A; --glass-border-sm:#222B3A;
+  --glass-shadow:0 1px 2px rgba(0,0,0,.4); --glass-shadow-lg:0 10px 28px rgba(0,0,0,.5);
+  --glass-inset:0 0 0 0 transparent;
+  --text:#F2F4F7; --text2:#CDD3DE; --muted:#98A2B3; --white:#F2F4F7; --border:#222B3A;
+  --sb-bg:#121824; --sb-item-hover:#1A2236; --sb-item-active:#1A2236;
+  --sb-text:#CDD3DE; --sb-text-hover:#F2F4F7; --sb-text-active:#AEBCF8; --sb-accent:#8FA2F5;
+  --input-bg:#0F1521; --input-border:#2C364A; --input-focus:#8FA2F5;
+  --badge-bg:#1A2236; --badge-border:#2C364A; --badge-text:#AEBCF8;
+  --green:#3ECB84; --green-bg:rgba(62,203,132,.14);
+}
+/* one Thai face across the app; digits are equal-width so money columns line up */
+html:not(.keep-theme) body{font-family:'Anuphan','Leelawadee UI',Tahoma,sans-serif;font-variant-numeric:tabular-nums}
