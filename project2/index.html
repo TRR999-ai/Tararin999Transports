@@ -309,15 +309,21 @@ function loadLimits(){ try { return JSON.parse(localStorage.getItem('fleet_card_
 function saveLimits(){
   if(!hot) return;
   var map = loadLimits();
-  hot.getSourceData().forEach(function(r){ if(r.cardNumber) map[r.cardNumber] = r.limit; });
+  hot.getSourceData().forEach(function(r){
+    if(!r.cardNumber) return;
+    // a number that came from the transport sheet must not be remembered, or it resurfaces later
+    if(SHEET_TOTALS[r.cardNumber] != null) delete map[r.cardNumber];
+    else map[r.cardNumber] = r.limit;
+  });
   try { localStorage.setItem('fleet_card_limits', JSON.stringify(map)); } catch(e){}
 }
 // build table rows for a set. Priority for วงเงิน: sheet total (ชีท transport) > saved (localStorage) > default 1.
+// A card listed in the sheet with total 0 is final too (shows 1), never an old saved number.
 function rowsForSet(n){
   var saved = loadLimits();
   return (CARD_SETS[n]||[]).map(function(r, i){
     var st = SHEET_TOTALS[r.cardNumber];
-    var lim = (st != null && st > 0) ? st
+    var lim = (st != null) ? st
             : (saved[r.cardNumber] != null) ? saved[r.cardNumber]
             : (r.limit != null ? r.limit : 1);
     return { no: i+1, cardNumber: r.cardNumber, name: r.name||'', department: r.department||'', limit: (lim>0?lim:1) };
@@ -405,28 +411,55 @@ function _tpParse(tab, month, into){
     var card=String(((c[p.card]||{}).v)==null?'':(c[p.card]||{}).v).replace(/\D/g,'');
     if(card.length<12) return;
     var tot=Math.round(Number((c[p.total]||{}).v)||0);
-    if(tot>0) into[card]=(into[card]||0)+tot;     // sum across tabs (12 + 12tr), no overlap in practice
+    into[card]=(into[card]||0)+Math.max(0,tot);   // keep zeros; sum across tabs (12 + 12tr)
   });
   return true;
 }
-// fetch current-month totals; cb(ok, count, tabsLoaded)
+// fetch current-month totals; cb(state, tabsLoaded) with state 'ok' | 'nomonth' | 'fail' | 'stale'
+var _pullSeq = 0;
 function fetchTransportTotals(cb){
+  var seq = ++_pullSeq;
   var mo = new Date().getMonth()+1, mm = _p2(mo);
   var tabs = [mm, mm+'tr', mm+' tr'];
   Promise.all(tabs.map(_tpFetch)).then(function(res){
+    if(seq !== _pullSeq) return cb('stale', []);         // a newer pull is on its way
+    // a missing group would leave old numbers in place, so change nothing and say so
+    if(!res[0] || (!res[1] && !res[2])) return cb('fail', []);
     var map={}, loaded=[];
-    res.forEach(function(tab,i){ if(_tpParse(tab, mo, map)) loaded.push(tabs[i]); });
+    res.forEach(function(tab,i){
+      if(i===2 && loaded.indexOf(tabs[1])>=0) return;    // "12 tr" is only a fallback name for "12tr"
+      if(_tpParse(tab, mo, map)) loaded.push(tabs[i]);
+    });
     SHEET_TOTALS = map;
-    if(cb) cb(loaded.length>0, Object.keys(map).length, loaded);
-  }).catch(function(){ if(cb) cb(false,0,[]); });
+    cb(loaded.length>0 ? 'ok' : 'nomonth', loaded);
+  }).catch(function(){ cb('fail', []); });
 }
 function applyTransportTotals(){
-  fetchTransportTotals(function(ok, count, tabs){
-    if(hot) hot.loadData(rowsForSet(activeSet));
+  var btn = document.getElementById('pull-btn');
+  if(hot) hot.deselectCell();                            // close an open editor first
+  btn.disabled = true; btn.textContent = 'กำลังดึงยอด...';
+  setStatus('กำลังดึงยอดจากชีท...', '');
+  fetchTransportTotals(function(state, tabs){
+    if(state==='stale') return;
+    btn.disabled = false; btn.textContent = 'ดึงยอดจากชีท';
+    if(state==='fail'){ setStatus('ดึงยอดไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกดอีกครั้ง (ยอดยังไม่เปลี่ยน)', 'error'); return; }
+    var changed = 0, outside = 0;
+    if(hot){
+      hot.deselectCell();
+      var before = {};
+      hot.getSourceData().forEach(function(r){ before[r.cardNumber] = Number(r.limit); });
+      var rows = rowsForSet(activeSet);
+      rows.forEach(function(r){
+        if(before[r.cardNumber] !== Number(r.limit)) changed++;
+        if(SHEET_TOTALS[r.cardNumber] == null && r.limit > 1) outside++;
+      });
+      hot.loadData(rows);
+      saveLimits();                                      // drops remembered numbers the sheet now owns
+    }
     updateStats();
-    var mm=_p2(new Date().getMonth()+1);
-    if(ok) setStatus('ดึงวงเงินจากชีท ('+tabs.join(' + ')+'): '+count+' บัตร', 'ok');
-    else setStatus('ยังไม่พบแท็บเดือน '+mm+' ในชีท (ใช้ค่าที่กรอกไว้)', 'error');
+    if(state==='nomonth'){ setStatus('ยังไม่พบแท็บเดือน '+_p2(new Date().getMonth()+1)+' ในชีท (ใช้ค่าที่กรอกไว้)', 'error'); return; }
+    setStatus('ดึงจากชีท '+tabs.join(' + ')+' แล้ว · '+(changed ? 'เปลี่ยน '+changed+' บัตร' : 'ยอดตรงอยู่แล้ว')
+      +(outside ? ' · '+outside+' บัตรไม่อยู่ในชีท ใช้ค่าเดิม' : ''), 'ok');
   });
 }
 
