@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="./ui-fx.css?v=1">
 <script>
 /* App version — bump on every deploy so you can tell if the live site updated */
-var APP_VERSION='v1.21.0 (2026-12-04)';
+var APP_VERSION='v1.22.0 (2026-12-04)';
 /* Dark mode + accent — apply BEFORE render to prevent flash */
 (function(){
   if(localStorage.getItem('trr_dark_mode')==='1')
@@ -832,6 +832,10 @@ html.dark .pf-orb{opacity:.22}
     <div class="nav-item" data-page="./trr.html" title="ต้นทุนน้ำมัน" onclick="navTo('./trr.html','ต้นทุนน้ำมัน')">
       <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg></span>
       <span class="nav-label">ต้นทุนน้ำมัน</span>
+    </div>
+    <div class="nav-item" data-page="./fuelslip/index.html" title="ใบแจ้งค่าน้ำมัน" onclick="navTo('./fuelslip/index.html','ใบแจ้งค่าน้ำมัน')">
+      <span class="nav-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></span>
+      <span class="nav-label">ใบแจ้งค่าน้ำมัน</span>
     </div>
 
     <div class="nav-section-label">ANALYTICS</div>
