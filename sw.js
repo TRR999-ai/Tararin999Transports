@@ -8,7 +8,7 @@
  * via file:// the registration is skipped (see index.html guard). Production on
  * GitHub Pages (https) gets full offline shell caching.
  * ────────────────────────────────────────────────────────────────────────── */
-var CACHE='trr999-shell-v30';
+var CACHE='trr999-shell-v31';
 
 // Same-origin app shell (relative to /project4/).
 var SHELL=[
@@ -25,7 +25,6 @@ var SHELL=[
   './project2/index.html',
   './priceboard/index.html',
   './fleet_view/index.html',
-  './attendance/index.html',
   './dashboard/index.html',
   './trr_gas/index.html',
   './audit/index.html',
