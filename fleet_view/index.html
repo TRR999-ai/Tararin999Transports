@@ -760,7 +760,7 @@ html.in-iframe .page-body{flex:1!important;min-height:0!important}
     <div id="stmt-month-bar" style="display:none;padding:10px 18px 0;border-bottom:1px solid var(--border);background:var(--card);gap:8px;flex-wrap:wrap;align-items:center;">
       <span style="font-size:11px;font-weight:700;color:var(--text2);margin-right:4px;">เดือน:</span>
       <span id="stmt-month-chips"></span>
-      <span id="stmt-sheet-loading" style="font-size:11px;color:var(--text2);display:none;">⏳ กำลังโหลด...</span>
+      <span id="stmt-sheet-loading" style="font-size:11px;color:var(--text2);display:none;">กำลังโหลด...</span>
     </div>
     <div class="page-body" id="stmt-content">
       <div class="stmt-upload-zone" onclick="document.getElementById('stmt-file-inp').click()">
@@ -794,7 +794,7 @@ html.in-iframe .page-body{flex:1!important;min-height:0!important}
         <div class="settings-row">
           <span class="settings-label">สถานะ Sync</span>
           <span id="sync-status"><span class="sync-dot"></span>ยังไม่ได้ตั้งค่า</span>
-          <button class="btn-sm" onclick="importFromGAS()">⬇️ โหลด status จาก GAS</button>
+          <button class="btn-sm" onclick="importFromGAS()">โหลด status จาก GAS</button>
         </div>
       </div>
 
@@ -1162,7 +1162,7 @@ function renderStatusBar(){
     +chip2('ready','c-ready','พร้อม: '+counts.ready,sf==='ready')
     +chip2('busy','c-busy','ไม่พร้อม: '+counts.busy,sf==='busy')
     +chip2('leave','c-leave','ลา: '+counts.leave,sf==='leave')
-    +chip2('_none','c-none','⬜ ไม่ระบุ: '+counts.none,sf==='_none')
+    +chip2('_none','c-none','ไม่ระบุ: '+counts.none,sf==='_none')
     +(counts.idle?chip2('_idle','c-idle','หยุดนาน: '+counts.idle,sf==='_idle'):'');
 }
 function chip2(val,cls,txt,active){
@@ -1642,7 +1642,7 @@ function renderPlateMgrList(){
     var sp2=plate.replace(/'/g,"\\'");
     var typeOpts=customTypes.length?'<select class="pmgr-type-sel" onchange="setVehicleType(\''+sp2+'\',this.value)">'
       +'<option value="">—</option>'
-      +customTypes.map(function(ct){return '<option value="'+ct.id+'"'+(vehicleTypeMap[plate]===ct.id?' selected':'')+'>'+ct.emoji+' '+ct.name+'</option>';}).join('')
+      +customTypes.map(function(ct){return '<option value="'+ct.id+'"'+(vehicleTypeMap[plate]===ct.id?' selected':'')+'>'+ct.name+'</option>';}).join('')
       +'</select>':'';
     return '<div class="pmgr-row'+(hidden?' is-hidden':'')+'" draggable="true"'
       +' ondragstart="pmgrDragStart(event,'+i+')" ondragover="pmgrDragOver(event,'+i+')" ondrop="pmgrDrop(event,'+i+')" ondragend="pmgrDragEnd(event)">'
@@ -1679,13 +1679,11 @@ function pmgrDragEnd(e){
 }
 // ── Custom Type Management ──
 function addCustomType(){
-  var emojiInp=document.getElementById('new-type-emoji');
   var nameInp=document.getElementById('new-type-name');
-  var emoji=(emojiInp.value.trim()||'🚗');
   var name=nameInp.value.trim();
   if(!name){alert('กรอกชื่อประเภท');return;}
-  customTypes.push({id:'ct_'+Date.now(),name:name,emoji:emoji,ci:customTypes.length%TYPE_PALETTE.length});
-  saveCustomTypes();emojiInp.value='';nameInp.value='';
+  customTypes.push({id:'ct_'+Date.now(),name:name,emoji:'',ci:customTypes.length%TYPE_PALETTE.length});
+  saveCustomTypes();nameInp.value='';
   renderTypeMgr();renderPlateMgrList();renderBoard();
 }
 function removeCustomType(id){
@@ -1709,7 +1707,7 @@ function renderTypeMgr(){
     var pal=TYPE_PALETTE[ct.ci||0];
     return '<div class="type-row">'
       +'<span style="width:10px;height:10px;border-radius:50%;display:inline-block;background:'+pal[0]+';border:2px solid '+pal[1]+';flex-shrink:0;"></span>'
-      +'<span class="type-name">'+ct.emoji+' '+ct.name+'</span>'
+      +'<span class="type-name">'+ct.name+'</span>'
       +'<span class="type-count">'+(counts[ct.id]||0)+' คัน</span>'
       +'<button class="type-del" title="ลบ" onclick="removeCustomType(\''+ct.id+'\')">ลบ</button>'
       +'</div>';
@@ -1745,9 +1743,9 @@ function renderBoard(){
       '<span class="type-chip-dyn'+(boardTypeFilter===''?' active':'')+'" style="background:#f1f5f9;color:#475569;" onclick="setBoardTypeFilter(\'\')">ทุกประเภท <b>'+allPlates.length+'</b></span>'
       +customTypes.map(function(ct){
         var pal=TYPE_PALETTE[ct.ci||0];
-        return '<span class="type-chip-dyn'+(boardTypeFilter===ct.id?' active':'')+'" style="background:'+pal[0]+';color:'+pal[1]+';" onclick="setBoardTypeFilter(\''+ct.id+'\')">'+ct.emoji+' '+ct.name+' <b>'+(ctCounts[ct.id]||0)+'</b></span>';
+        return '<span class="type-chip-dyn'+(boardTypeFilter===ct.id?' active':'')+'" style="background:'+pal[0]+';color:'+pal[1]+';" onclick="setBoardTypeFilter(\''+ct.id+'\')">'+ct.name+' <b>'+(ctCounts[ct.id]||0)+'</b></span>';
       }).join('')
-      +(noType?'<span class="type-chip-dyn'+(boardTypeFilter==='_none'?' active':'')+'" style="background:#f3f4f6;color:#9ca3af;" onclick="setBoardTypeFilter(\'_none\')">⬜ ไม่ระบุ <b>'+noType+'</b></span>':'');
+      +(noType?'<span class="type-chip-dyn'+(boardTypeFilter==='_none'?' active':'')+'" style="background:#f3f4f6;color:#9ca3af;" onclick="setBoardTypeFilter(\'_none\')">ไม่ระบุ <b>'+noType+'</b></span>':'');
     if(boardTypeFilter==='_none')allPlates=allPlates.filter(function(p){return !vehicleTypeMap[p];});
     else if(boardTypeFilter)allPlates=allPlates.filter(function(p){return vehicleTypeMap[p]===boardTypeFilter;});
   } else {
@@ -1774,7 +1772,7 @@ function renderBoard(){
     '<span class="bs-chip c-ready'+(bsf==='ready'?' active':'')+'" onclick="setBoardStatusFilter(\'ready\')">พร้อม '+counts.ready+'</span>'
     +'<span class="bs-chip c-busy'+(bsf==='busy'?' active':'')+'" onclick="setBoardStatusFilter(\'busy\')">ไม่พร้อม '+counts.busy+'</span>'
     +'<span class="bs-chip c-leave'+(bsf==='leave'?' active':'')+'" onclick="setBoardStatusFilter(\'leave\')">ลา '+counts.leave+'</span>'
-    +'<span class="bs-chip c-none'+(bsf==='_none'?' active':'')+'" onclick="setBoardStatusFilter(\'_none\')">⬜ ไม่ระบุ '+counts.none+'</span>';
+    +'<span class="bs-chip c-none'+(bsf==='_none'?' active':'')+'" onclick="setBoardStatusFilter(\'_none\')">ไม่ระบุ '+counts.none+'</span>';
   // Readiness progress ring (% of fleet marked พร้อมรับงาน)
   var ringEl=document.getElementById('board-ring');
   if(ringEl&&window.TRRfx){
@@ -1800,7 +1798,7 @@ function renderBoard(){
     var t=lbp[plate];
     var st=statusMap[plate]||'';
     var ct=vehicleTypeMap[plate]?customTypes.filter(function(x){return x.id===vehicleTypeMap[plate];})[0]:null;
-    var typeBadge=ct?'<div class="board-trip-brief" style="color:'+(TYPE_PALETTE[ct.ci||0][1])+';background:'+(TYPE_PALETTE[ct.ci||0][0])+';border-radius:4px;padding:1px 5px;display:inline-block;margin-top:4px;">'+ct.emoji+' '+ct.name+'</div>':'';
+    var typeBadge=ct?'<div class="board-trip-brief" style="color:'+(TYPE_PALETTE[ct.ci||0][1])+';background:'+(TYPE_PALETTE[ct.ci||0][0])+';border-radius:4px;padding:1px 5px;display:inline-block;margin-top:4px;">'+ct.name+'</div>':'';
     var driver=t?t.driver:(masterPlates.indexOf(plate)!==-1?'(ไม่มีงานล่าสุด)':'');
     var idle=t&&isIdle(t.date)&&!st?'<div class="board-idle">หยุด '+Math.max(0,daysSince(t.date))+' วัน</div>':'';
     var note=noteMap[plate]?'<div class="board-note">'+noteMap[plate]+'</div>':'';
@@ -1842,7 +1840,7 @@ function openBoardDetail(plate){
   document.getElementById('bdm-driver').textContent=driver||'—';
   var sp=plate.replace(/'/g,"\\'");
   function mkBtns(curSt){
-    return [{v:'ready',lbl:'พร้อม',cls:'b-ready'},{v:'busy',lbl:'ไม่พร้อม',cls:'b-busy'},{v:'leave',lbl:'ลา',cls:'b-leave'},{v:'',lbl:'⬜ ไม่ระบุ',cls:'b-none'}]
+    return [{v:'ready',lbl:'พร้อม',cls:'b-ready'},{v:'busy',lbl:'ไม่พร้อม',cls:'b-busy'},{v:'leave',lbl:'ลา',cls:'b-leave'},{v:'',lbl:'ไม่ระบุ',cls:'b-none'}]
       .map(function(b){return '<button class="bdm-st-btn '+b.cls+(curSt===b.v?' active':'')+'" onclick="setBoardDetailStatus(\''+sp+'\',\''+b.v+'\')">'+b.lbl+'</button>';}).join('');
   }
   document.getElementById('bdm-status-btns').innerHTML=mkBtns(st);
@@ -1854,7 +1852,7 @@ function openBoardDetail(plate){
       var typeOpts='<option value="">— ไม่ระบุประเภท —</option>'
         +customTypes.map(function(ct){
           var pal=TYPE_PALETTE[ct.ci||0];
-          return '<option value="'+ct.id+'"'+(curType===ct.id?' selected':'')+'>'+ct.emoji+' '+ct.name+'</option>';
+          return '<option value="'+ct.id+'"'+(curType===ct.id?' selected':'')+'>'+ct.name+'</option>';
         }).join('');
       tw.innerHTML='<div style="margin-bottom:10px;">'
         +'<div style="font-size:10px;font-weight:700;color:var(--text2);letter-spacing:.5px;text-transform:uppercase;margin-bottom:5px;">ประเภทรถ</div>'
@@ -1888,7 +1886,7 @@ function setBoardDetailType(plate,typeId){
 function setBoardDetailStatus(plate,val){
   setStatus(plate,val);
   var sp=plate.replace(/'/g,"\\'");
-  document.getElementById('bdm-status-btns').innerHTML=[{v:'ready',lbl:'พร้อม',cls:'b-ready'},{v:'busy',lbl:'ไม่พร้อม',cls:'b-busy'},{v:'leave',lbl:'ลา',cls:'b-leave'},{v:'',lbl:'⬜ ไม่ระบุ',cls:'b-none'}]
+  document.getElementById('bdm-status-btns').innerHTML=[{v:'ready',lbl:'พร้อม',cls:'b-ready'},{v:'busy',lbl:'ไม่พร้อม',cls:'b-busy'},{v:'leave',lbl:'ลา',cls:'b-leave'},{v:'',lbl:'ไม่ระบุ',cls:'b-none'}]
     .map(function(b){return '<button class="bdm-st-btn '+b.cls+(val===b.v?' active':'')+'" onclick="setBoardDetailStatus(\''+sp+'\',\''+b.v+'\')">'+b.lbl+'</button>';}).join('');
 }
 function updateBoardClock(){
@@ -1939,7 +1937,7 @@ function renderLatest(){
     if(ms.count>0)monthInfo='<div class="tc-month"><span class="lbl">'+monthLabel(cm)+':</span>&nbsp;<span>'+ms.km.toLocaleString(undefined,{maximumFractionDigits:0})+' km</span>&nbsp;<span>฿'+ms.total.toLocaleString(undefined,{maximumFractionDigits:0})+'</span></div>';
     var noteVal=(noteMap[plate]||'').replace(/"/g,'&quot;');
     var lct=vehicleTypeMap[plate]?customTypes.filter(function(x){return x.id===vehicleTypeMap[plate];})[0]:null;
-    var ltypeBadge=lct?'<span style="display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;background:'+TYPE_PALETTE[lct.ci||0][0]+';color:'+TYPE_PALETTE[lct.ci||0][1]+';margin-left:5px;">'+lct.emoji+' '+lct.name+'</span>':'';
+    var ltypeBadge=lct?'<span style="display:inline-block;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:700;background:'+TYPE_PALETTE[lct.ci||0][0]+';color:'+TYPE_PALETTE[lct.ci||0][1]+';margin-left:5px;">'+lct.name+'</span>':'';
     return '<div class="'+cardCls+'" data-plate="'+dp+'" onclick="gotoPlate(\''+sp+'\')">'
       +'<span class="recency '+rcls+'">'+rlbl+'</span>'
       +'<div class="tc-plate">'+plate+ltypeBadge+'</div>'
@@ -1969,9 +1967,9 @@ function renderLatestTypeBar(plates){
     '<span class="st-chip c-all'+(latestTypeFilter===''?' active':'')+'" onclick="setLatestTypeFilter(\'\')">ทุกประเภท <b>'+plates.length+'</b></span>'
     +customTypes.map(function(ct){
       var pal=TYPE_PALETTE[ct.ci||0];
-      return '<span class="st-chip'+(latestTypeFilter===ct.id?' active':'')+'" style="background:'+pal[0]+';color:'+pal[1]+';border-color:'+pal[1]+'50;" onclick="setLatestTypeFilter(\''+ct.id+'\')">'+ct.emoji+' '+ct.name+' <b>'+(ctCounts[ct.id]||0)+'</b></span>';
+      return '<span class="st-chip'+(latestTypeFilter===ct.id?' active':'')+'" style="background:'+pal[0]+';color:'+pal[1]+';border-color:'+pal[1]+'50;" onclick="setLatestTypeFilter(\''+ct.id+'\')">'+ct.name+' <b>'+(ctCounts[ct.id]||0)+'</b></span>';
     }).join('')
-    +(noType?'<span class="st-chip c-none'+(latestTypeFilter==='_none'?' active':'')+'" onclick="setLatestTypeFilter(\'_none\')">⬜ ไม่ระบุ <b>'+noType+'</b></span>':'');
+    +(noType?'<span class="st-chip c-none'+(latestTypeFilter==='_none'?' active':'')+'" onclick="setLatestTypeFilter(\'_none\')">ไม่ระบุ <b>'+noType+'</b></span>':'');
 }
 function setLatestTypeFilter(val){
   latestTypeFilter=latestTypeFilter===val&&val!==''?'':val;
@@ -3057,7 +3055,6 @@ updateStmtSheetBtn();
       <div class="bdm-trip-hdr" style="margin:0 0 8px;">ประเภทรถ (กดเพื่อกำหนดให้แต่ละคัน)</div>
       <div id="type-mgr-list"></div>
       <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap;align-items:center;">
-        <input id="new-type-emoji" style="width:44px;padding:6px;border:1.5px solid var(--border);border-radius:8px;font-size:18px;text-align:center;" placeholder="🚗" maxlength="4">
         <input id="new-type-name" placeholder="ชื่อประเภท เช่น รถ 10 ล้อ" style="flex:1;min-width:120px;padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;outline:none;">
         <button class="btn-sm btn-primary" onclick="addCustomType()">+ เพิ่ม</button>
       </div>

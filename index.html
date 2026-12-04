@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="./ui-fx.css?v=3">
 <script>
 /* App version — bump on every deploy so you can tell if the live site updated */
-var APP_VERSION='v2.0.0 (2026-12-04)';
+var APP_VERSION='v2.0.1 (2026-12-04)';
 /* Dark mode — apply BEFORE render to prevent flash */
 (function(){
   if(localStorage.getItem('trr_dark_mode')==='1')
@@ -179,6 +179,7 @@ html.dark #topbar{
 .tb-menu-icon:hover{background:var(--glass-bg-subtle)}
 .tb-title{font-size:15px;font-weight:700;color:var(--text);letter-spacing:.4px}
 .pf-ic{display:none;font-style:normal;line-height:0}
+.pf-initial{display:grid;place-items:center;width:100%;height:100%;background:#283C90;color:#fff;font-weight:700;line-height:1}
 .net-badge{font-size:10px;line-height:1;color:var(--green,#16a34a);transition:color .3s;cursor:default}
 .net-badge.offline{color:var(--red,#dc2626)}
 .net-badge.offline::after{content:" ออฟไลน์";font-size:10px;font-weight:600;letter-spacing:0}
@@ -512,13 +513,7 @@ html.dark .pf-orb{opacity:.22}
   border:1px solid var(--glass-border-sm);overflow:hidden;flex-shrink:0;
 }
 .pf-edit-cur-av img{width:100%;height:100%;object-fit:cover}
-.pf-emoji-grid{display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 14px;max-height:130px;overflow-y:auto;padding:2px}
-.pf-emoji-btn{
-  font-size:22px;padding:6px;border-radius:var(--r-xs);
-  border:2px solid transparent;cursor:pointer;background:none;
-  transition:.12s;line-height:1;min-width:36px;text-align:center;
-}
-.pf-emoji-btn:hover,.pf-emoji-btn.active{border-color:var(--accent);background:var(--sb-item-active)}
+.pf-clear-photo{display:block;margin-top:4px;border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;min-height:32px}
 .pf-edit-field{margin-bottom:12px}
 .pf-edit-field label{display:block;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
 .pf-edit-field input{
@@ -878,10 +873,9 @@ html.dark .hm-total{background:#22306B}
       <div>
         <label class="pf-upload-lbl" for="pf-photo-inp">อัปโหลดรูป</label>
         <input type="file" id="pf-photo-inp" accept="image/*" style="display:none" onchange="handlePfPhoto(this)">
-        <div style="font-size:11px;color:var(--muted);margin-top:4px;">หรือเลือก Emoji ด้านล่าง</div>
+        <button type="button" class="pf-clear-photo" onclick="clearPfPhoto()">ไม่ใช้รูป (แสดงตัวอักษร)</button>
       </div>
     </div>
-    <div class="pf-emoji-grid" id="pf-emoji-grid"></div>
     <div class="pf-edit-field">
       <label>ชื่อโปรไฟล์</label>
       <input type="text" id="pf-edit-name" placeholder="ชื่อที่แสดง" maxlength="20">
@@ -1147,7 +1141,6 @@ function loadProfilesFromGAS(onDone){
   _doLoadPF(gasUrl,onDone,false);
 }
 
-var PF_EMOJIS = ['👷','🔧','🚛','⛽','👔','👩‍💼','🏢','💼','🎯','📊','🔑','⚙️','🌟','🎖️','🏆','👨‍💼','🚗','🛻','🧑‍🔧','👩‍🔧'];
 var DEFAULT_PROFILES = [
   {id:'emp1',name:'พนักงาน 1',avatar:'',avatarImg:null,pwHash:null},
   {id:'emp2',name:'พนักงาน 2',avatar:'',avatarImg:null,pwHash:null},
@@ -1190,7 +1183,8 @@ function getActiveProfile(){
 
 function avHtml(pf,size){
   if(pf.avatarImg)return '<img src="'+pf.avatarImg+'" style="width:100%;height:100%;object-fit:cover;" alt="">';
-  return '<span style="font-size:'+(size*0.46)+'px;line-height:1">'+pf.avatar+'</span>';
+  var ch=String(pf.name||'?').replace(/^[เแโใไ\s]+/,'').charAt(0)||'?';  // skip leading Thai vowels
+  return '<span class="pf-initial" style="font-size:'+(size*0.46)+'px">'+escHtml(ch)+'</span>';
 }
 
 function renderProfilePicker(){
@@ -1494,10 +1488,6 @@ function openPfEdit(id){
   if(!pf)return;
   _pfEditId=id;_pfEditAvatarImg=pf.avatarImg||null;
   document.getElementById('pf-edit-cur-av').innerHTML=avHtml(pf,68);
-  // Emoji grid
-  document.getElementById('pf-emoji-grid').innerHTML=PF_EMOJIS.map(function(e){
-    return '<button class="pf-emoji-btn'+(e===pf.avatar&&!_pfEditAvatarImg?' active':'')+'" onclick="setPfEmoji(\''+e+'\')">'+e+'</button>';
-  }).join('');
   document.getElementById('pf-edit-name').value=pf.name;
   var hasPw=!!pf.pwHash;
   document.getElementById('pf-has-pw').checked=hasPw;
@@ -1507,10 +1497,10 @@ function openPfEdit(id){
   document.getElementById('pf-edit-title').textContent='แก้ไขโปรไฟล์ — '+pf.name;
   document.getElementById('pf-edit-modal').classList.add('show');
 }
-function setPfEmoji(e){
+function clearPfPhoto(){
   _pfEditAvatarImg=null;
-  document.querySelectorAll('.pf-emoji-btn').forEach(function(b){b.classList.remove('active');if(b.textContent===e)b.classList.add('active');});
-  document.getElementById('pf-edit-cur-av').innerHTML='<span style="font-size:42px;line-height:1">'+e+'</span>';
+  var name=document.getElementById('pf-edit-name').value||'';
+  document.getElementById('pf-edit-cur-av').innerHTML=avHtml({name:name},68);
 }
 function _resizeThumbnail(dataUrl,size,quality,cb){
   var img=new Image();
@@ -1533,7 +1523,6 @@ function handlePfPhoto(inp){
     _resizeThumbnail(ev.target.result,200,0.8,function(thumb){
       _pfEditAvatarImg=thumb;
       document.getElementById('pf-edit-cur-av').innerHTML='<img src="'+thumb+'" style="width:100%;height:100%;object-fit:cover;">';
-      document.querySelectorAll('.pf-emoji-btn').forEach(function(b){b.classList.remove('active');});
     });
   };
   reader.readAsDataURL(inp.files[0]);inp.value='';
@@ -1554,10 +1543,8 @@ function savePfEdit(){
   var pf=profs.find(function(p){return p.id===_pfEditId;});
   if(!pf){closePfEdit();return;}
   pf.name=name;
-  var activeEmoji=null;
-  document.querySelectorAll('.pf-emoji-btn.active').forEach(function(b){activeEmoji=b.textContent;});
   if(_pfEditAvatarImg){pf.avatarImg=_pfEditAvatarImg;}
-  else{pf.avatarImg=null;if(activeEmoji)pf.avatar=activeEmoji;}
+  else{pf.avatarImg=null;}
   if(!hasPw){pf.pwHash=null;}
   else{
     if(pw){
@@ -1620,9 +1607,9 @@ function cmdkBuild(){
     if(page==='home')cmds.push({label:'หน้าหลัก (Portal)',sub:'Home',icon:icon,run:navHome});
     else cmds.push({label:label,sub:'เปิดหน้า',icon:icon,run:(function(p,l){return function(){navTo(p,l);};})(page,label)});
   });
-  cmds.push({label:'สลับธีม Dark / Light',sub:'Theme',icon:'🌓',run:function(){var b=document.getElementById('dark-toggle');if(b)b.click();}});
-  cmds.push({label:'แก้ไขโปรไฟล์',sub:'Profile',icon:'✏️',run:openCurrentPfEdit});
-  cmds.push({label:'เปลี่ยนโปรไฟล์',sub:'Profile',icon:'👤',run:switchProfile});
+  cmds.push({label:'สลับธีม Dark / Light',sub:'Theme',icon:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>',run:function(){var b=document.getElementById('dark-toggle');if(b)b.click();}});
+  cmds.push({label:'แก้ไขโปรไฟล์',sub:'Profile',icon:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',run:openCurrentPfEdit});
+  cmds.push({label:'เปลี่ยนโปรไฟล์',sub:'Profile',icon:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>',run:switchProfile});
   return cmds;
 }
 function cmdkRender(){

@@ -321,7 +321,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
   </div>
   <button class="btn btn-ghost" onclick="openDriverModal()"
     style="">
-    &#x1F464; จัดการข้อมูลคนขับ
+    จัดการข้อมูลคนขับ
   </button>
 </header>
 
@@ -329,7 +329,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
 
   <!-- ANNOUNCE CARD -->
   <div class="card" style="border:2px solid #ef5350;">
-    <div class="card-title" style="color:#c62828;">&#x1F4E2; ประกาศ / แจ้งให้ทราบ <span style="font-size:12px;font-weight:400;color:#999;">(จะอยู่บนสุดใน Output)</span></div>
+    <div class="card-title" style="color:#c62828;">ประกาศ / แจ้งให้ทราบ <span style="font-size:12px;font-weight:400;color:#999;">(จะอยู่บนสุดใน Output)</span></div>
     <textarea id="announceText" placeholder="เช่น ผรม.ขนส่งแจ้งกำลังรถ จัดงานตามสัดส่วน ธรารินทร์ 80% เผ่าปัญญา 20%&#10;งานวันนี้ 6 ล้อมีงาน 8 เที่ยว..."
       style="min-height:80px; border-color:#ef5350;"
       oninput="saveAnnounce(); updateOutput()"></textarea>
@@ -337,7 +337,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
 
   <!-- INPUT CARD -->
   <div class="card">
-    <div class="card-title">&#x1F4CB; วางข้อความจากหัวหน้างาน</div>
+    <div class="card-title">วางข้อความจากหัวหน้างาน</div>
 
     <!-- Row 1: วันที่ + บริษัท -->
     <div class="form-row" style="margin-bottom:12px;">
@@ -353,7 +353,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
             onchange="applyNativeDate(this.value)" />
           <button class="btn btn-ghost btn-sm" onclick="openDatePicker()"
             style="padding:6px 10px; font-size:13px;">
-            &#x1F4C5; เลือกวัน
+            เลือกวัน
           </button>
         </div>
       </div>
@@ -362,7 +362,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
         <label>บริษัท / ประเภทงาน</label>
         <select id="companySelect" onchange="onCompanyChange(this.value)">
           <option value="">— เลือกบริษัท —</option>
-          <optgroup label="&#x1F69B; 6 ล้อ">
+          <optgroup label="6 ล้อ">
             <option value="ptt">ปตท.</option>
             <option value="hub6w">HUB — 6 ล้อ</option>
             <option value="kubota">คูโบต้า</option>
@@ -375,7 +375,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
             <option value="exxon">Exxon</option>
             <option value="jaturang">จัตุรงค์ คูลลิ่ง</option>
           </optgroup>
-          <optgroup label="&#x1F69A; เทรลเลอร์">
+          <optgroup label="เทรลเลอร์">
             <option value="hubTR">HUB — เทรลเลอร์</option>
             <option value="amwayTR">Amway — เทรลเลอร์</option>
             <option value="dailyplus">นมแดลี่พลัส</option>
@@ -406,9 +406,9 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
     <textarea id="inputText" placeholder="วางข้อความที่ได้รับจากหัวหน้างานที่นี่..."></textarea>
 
     <div class="section-actions">
-      <button class="btn btn-blue"  onclick="parseText()">&#x1F50D; วิเคราะห์และจัดเที่ยวงาน</button>
-      <button class="btn btn-ghost" onclick="addEmptyTrip()">&#x2795; เพิ่มเที่ยวงานเปล่า</button>
-      <button class="btn btn-ghost btn-sm" onclick="clearAll()" style="color:#c62828;">&#x1F5D1; ล้างทั้งหมด</button>
+      <button class="btn btn-blue"  onclick="parseText()">วิเคราะห์และจัดเที่ยวงาน</button>
+      <button class="btn btn-ghost" onclick="addEmptyTrip()">เพิ่มเที่ยวงานเปล่า</button>
+      <button class="btn btn-ghost btn-sm" onclick="clearAll()" style="color:#c62828;">ล้างทั้งหมด</button>
       <span class="hint">หรือกด "เพิ่มเที่ยวงานเปล่า" เพื่อกรอกเองทีละเที่ยว</span>
     </div>
   </div>
@@ -417,16 +417,16 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
   <div id="tripsSection" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding:0 2px;">
       <div style="font-size:15px; font-weight:700; color:#444;">
-        &#x1F4E6; เที่ยวงาน <span id="tripCount" style="color:#1B2770;"></span>
+        เที่ยวงาน <span id="tripCount" style="color:#1B2770;"></span>
       </div>
-      <button class="btn btn-ghost btn-sm" onclick="addEmptyTrip()">&#x2795; เพิ่มเที่ยว</button>
+      <button class="btn btn-ghost btn-sm" onclick="addEmptyTrip()">เพิ่มเที่ยว</button>
     </div>
     <div id="tripsList"></div>
   </div>
 
   <!-- FOOTER NOTE CARD -->
   <div id="footerCard" class="card" style="border:2px solid #ef5350; display:none;">
-    <div class="card-title" style="color:#c62828;">&#x1F4DD; หมายเหตุท้าย <span style="font-size:12px;font-weight:400;color:#999;">(จะอยู่ล่างสุดใน Output)</span></div>
+    <div class="card-title" style="color:#c62828;">หมายเหตุท้าย <span style="font-size:12px;font-weight:400;color:#999;">(จะอยู่ล่างสุดใน Output)</span></div>
     <textarea id="footerText" placeholder="เช่น หมายเหตุ : ขอชื่อ พขร ท่านที่2 และเบอร์โทรศัพท์ พขร ทุกครั้งด้วยครับ"
       style="min-height:70px; border-color:#ef5350;"
       oninput="saveFooter(); updateOutput()"></textarea>
@@ -434,13 +434,13 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
 
   <!-- OUTPUT SECTION -->
   <div id="outputSection" class="card" style="display:none;">
-    <div class="card-title">&#x1F4E4; ข้อความพร้อมส่ง LINE</div>
+    <div class="card-title">ข้อความพร้อมส่ง LINE</div>
     <div id="outputPreview" class="output-box"></div>
     <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
       <button class="btn btn-green" onclick="copyAll()" style="font-size:15px; padding:11px 24px;">
-        &#x1F4CB; Copy ทั้งหมด
+        Copy ทั้งหมด
       </button>
-      <button class="btn btn-ghost" onclick="updateOutput()">&#x1F504; อัปเดต Preview</button>
+      <button class="btn btn-ghost" onclick="updateOutput()">อัปเดต Preview</button>
     </div>
   </div>
 
@@ -450,7 +450,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
 <div class="overlay" id="driverModal">
   <div class="modal">
     <div class="modal-header">
-      <h2 style="font-size:17px; font-weight:700;">&#x1F464; ข้อมูลพนักงานขับรถ</h2>
+      <h2 style="font-size:17px; font-weight:700;">ข้อมูลพนักงานขับรถ</h2>
       <button class="modal-close" onclick="closeDriverModal()">&#x2715;</button>
     </div>
 
@@ -463,8 +463,8 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
     </div>
 
     <div class="tabs">
-      <button class="tab active-6wheel" id="tab6w" onclick="switchTab('6wheel')">&#x1F69B; รถ 6 ล้อ</button>
-      <button class="tab" id="tabTR" onclick="switchTab('trailer')">&#x1F69A; เทรลเลอร์</button>
+      <button class="tab active-6wheel" id="tab6w" onclick="switchTab('6wheel')">รถ 6 ล้อ</button>
+      <button class="tab" id="tabTR" onclick="switchTab('trailer')">เทรลเลอร์</button>
     </div>
 
     <div id="sitePills"></div>
@@ -1340,9 +1340,9 @@ function buildCard(t, idx) {
           '<label>ประเภทรถ</label>' +
           '<div class="type-toggle">' +
             '<button class="type-btn' + (t.type === '6wheel'  ? ' sel-6wheel'  : '') + '"' +
-              ' onclick="setType(' + t.id + ',\'6wheel\')">&#x1F69B; 6 ล้อ</button>' +
+              ' onclick="setType(' + t.id + ',\'6wheel\')">6 ล้อ</button>' +
             '<button class="type-btn' + (t.type === 'trailer' ? ' sel-trailer' : '') + '"' +
-              ' onclick="setType(' + t.id + ',\'trailer\')">&#x1F69A; เทรลเลอร่</button>' +
+              ' onclick="setType(' + t.id + ',\'trailer\')">เทรลเลอร่</button>' +
           '</div>' +
         '</div>' +
 

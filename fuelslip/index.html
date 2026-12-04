@@ -68,7 +68,6 @@ table.slip-tb tbody tr:nth-child(even){background:#f8fafc;}
 <body>
 <div class="wrap">
   <div class="head">
-    <span class="ico">🧾</span>
     <h1>ใบแจ้งค่าน้ำมันวิ่งงาน</h1>
     <span class="sub">เลือกวันที่ + สายงาน → บันทึกรูปส่งคนขับได้เลย</span>
   </div>
@@ -78,8 +77,8 @@ table.slip-tb tbody tr:nth-child(even){background:#f8fafc;}
     <div class="fld"><label>กลุ่มรถ</label><select id="f-vgroup"><option value="main">หลัก</option><option value="tr">22w</option><option value="all">ทั้งหมด</option></select></div>
     <div class="fld"><label>สายงาน</label><select id="f-group"><option value="__ALL__">ทั้งหมด</option></select></div>
     <label class="opt"><input type="checkbox" id="f-onlyfuel" checked> เฉพาะที่มีค่าน้ำมัน</label>
-    <button class="btn primary" id="btn-load">🔄 โหลด</button>
-    <button class="btn save" id="btn-save" disabled>📷 บันทึกรูป</button>
+    <button class="btn primary" id="btn-load">โหลด</button>
+    <button class="btn save" id="btn-save" disabled>บันทึกรูป</button>
   </div>
 
   <div class="slip-scroll">
@@ -209,14 +208,14 @@ function doLoad(){ loadMonth(document.getElementById('f-date').value, render); }
 function saveImage(){
   var el=document.getElementById('slip');
   if(typeof html2canvas==='undefined'){if(window.TRRfx)TRRfx.toast('โหลดไลบรารีรูปไม่ได้ (ออฟไลน์?)',{type:'warn'});return;}
-  var btn=document.getElementById('btn-save'); btn.disabled=true; btn.textContent='⏳ กำลังสร้างรูป...';
+  var btn=document.getElementById('btn-save'); btn.disabled=true; btn.textContent='กำลังสร้างรูป...';
   // full slip width, not the phone's: otherwise right-hand columns get cut off
   var w=el.scrollWidth;
   html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true,width:w,windowWidth:Math.max(w+60,window.innerWidth)}).then(function(canvas){
     var dateStr=document.getElementById('f-date').value, grp=document.getElementById('f-group').value;
     var name='ใบแจ้งค่าน้ำมัน_'+dateStr+'_'+(grp==='__ALL__'?'ทั้งหมด':grp)+'.png';
     canvas.toBlob(function(blob){
-      btn.disabled=false; btn.textContent='📷 บันทึกรูป';
+      btn.disabled=false; btn.textContent='บันทึกรูป';
       if(!blob){if(window.TRRfx)TRRfx.toast('บันทึกรูปไม่สำเร็จ',{type:'warn'});return;}
       var file; try{file=new File([blob],name,{type:'image/png'});}catch(e){}
       // phone/iPad: open the share sheet (send straight to LINE); desktop: download
@@ -224,7 +223,7 @@ function saveImage(){
         navigator.share({files:[file]}).catch(function(e){if(!e||e.name!=='AbortError')download(blob,name);});
       } else download(blob,name);
     },'image/png');
-  }).catch(function(e){btn.disabled=false; btn.textContent='📷 บันทึกรูป'; if(window.TRRfx)TRRfx.toast('บันทึกรูปไม่สำเร็จ',{type:'warn'});});
+  }).catch(function(e){btn.disabled=false; btn.textContent='บันทึกรูป'; if(window.TRRfx)TRRfx.toast('บันทึกรูปไม่สำเร็จ',{type:'warn'});});
 }
 function download(blob,name){
   var url=URL.createObjectURL(blob), a=document.createElement('a');
