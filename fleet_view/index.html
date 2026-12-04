@@ -522,6 +522,8 @@ body{background:var(--canvas)}
 .board-card.st-leave{background:#FEF6DC;border-color:#EBCB6A;box-shadow:none}
 html.dark .board-card[class]{box-shadow:none}
 .board-card .recency{position:static;display:inline-block;margin-bottom:4px}
+html.dark .rec-today,html.dark .rec-yesterday,html.dark .rec-week,html.dark .tc-month span{color:var(--accent2)}
+.kpi-card[class]{border-top:1px solid var(--line)}
 .bs-chip.c-none,.bs-chip.c-all{background:var(--surface);border-color:var(--line)}
 html.dark .st-chip.c-all{background:rgba(255,255,255,.08);color:var(--text);border-color:var(--line)}
 html.dark .st-chip.c-ready{background:rgba(46,204,113,.18);color:#4ade80;border-color:rgba(46,204,113,.4)}
@@ -568,7 +570,8 @@ html.in-iframe .page-bar,html.in-iframe #stmt-month-bar{flex-shrink:0}
   .board-ready-ring{grid-column:1;grid-row:1}
   .board-header>div:first-child{grid-column:2;grid-row:1}
   .board-summary{grid-column:1/-1;grid-template-columns:repeat(4,1fr);max-width:none}
-  .board-summary .bs-chip{padding:0 2px;font-size:12px}
+  .board-summary .bs-chip{padding:0 2px;font-size:12px;white-space:nowrap}
+  .status-sel{padding-left:8px;padding-right:24px;background-position:right 6px center}
   /* type filters: one swipeable row (the markup sets flex-wrap inline) */
   #board-type-chips,#latest-type-bar{flex-wrap:nowrap!important;justify-content:flex-start!important;overflow-x:auto;padding:3px 2px 4px!important;scrollbar-width:none}
   #board-type-chips>*,#latest-type-bar>*{flex-shrink:0;white-space:nowrap}
