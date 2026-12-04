@@ -13,7 +13,7 @@
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');var _a=localStorage.getItem('trr_accent');if(_a&&_a!=='ocean')document.documentElement.setAttribute('data-accent',_a);</script>
   <link rel="stylesheet" href="../glass.css?v=1">
-  <link rel="stylesheet" href="../ui-fx.css?v=1">
+  <link rel="stylesheet" href="../ui-fx.css?v=2">
   <script src="../ui-fx.js?v=1"></script>
 
   <style>
@@ -140,6 +140,23 @@
   html.in-iframe #header{padding:6px 16px!important;min-height:0!important}
   html.in-iframe #toolbar{top:15px!important}
   html.in-iframe #qnav{display:none!important}
+  /* iPad portrait: drop the label so the toolbar stays on one row */
+  @media(min-width:640px) and (max-width:899px){ .set-switch .lbl{display:none} .tb-left .btn{padding:7px 10px} }
+  /* ── Phone: compact toolbar so the table gets the screen ── */
+  @media(max-width:639px){
+    html.in-iframe #header{display:none}
+    html.in-iframe #toolbar{top:0!important}
+    #toolbar{flex-wrap:nowrap;align-items:flex-end;gap:6px;padding:8px}
+    .tb-left{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .tb-left .btn{justify-content:center;min-height:40px;padding:6px 4px;font-size:12.5px}
+    .set-switch{grid-column:1/-1;display:flex}
+    .set-switch .lbl{display:none}
+    .setbtn{flex:1;min-height:36px;padding:4px}
+    #pull-btn{grid-column:1/-1}
+    .tb-right{flex-direction:column;gap:2px}
+    #info-toggle{width:40px;height:40px}
+    #sel-hint{font-size:10px}
+  }
   /* ── Dark mode overrides ── */
   html.dark #instructions code{background:rgba(99,102,241,0.18);color:var(--accent2);}
   html.dark #warning-bar{background:rgba(245,124,0,0.12);border-left-color:#f97316;color:#fb923c;}
@@ -297,12 +314,11 @@ var _addTab  = 'single'; // current tab in add-card modal
 // ─────────────────────────────────────────────
 var isMobile = window.innerWidth < 640;
 
+// phone: only the 3 columns that matter; name/department still live in the row data + export
 var COL_DEFS = isMobile ? [
-  { data: 'no',         title: '#',                  readOnly: true,  width: 36  },
-  { data: 'cardNumber', title: 'หมายเลขบัตร',        readOnly: true,  width: 145 },
-  { data: 'limit',      title: 'วงเงิน (บาท/เดือน)', type: 'numeric', width: 130 },
-  { data: 'name',       title: 'ชื่อพนักงาน',        readOnly: true,  width: 150 },
-  { data: 'department', title: 'แผนก',                readOnly: true,  width: 90  }
+  { data: 'no',         title: '#',           readOnly: true,    width: 32  },
+  { data: 'cardNumber', title: 'หมายเลขบัตร', readOnly: true,    width: 178 },
+  { data: 'limit',      title: 'วงเงิน',      type: 'numeric',   width: 96  }
 ] : [
   { data: 'no',         title: 'ลำดับ',              readOnly: true,  width: 60  },
   { data: 'cardNumber', title: 'หมายเลขบัตร',        readOnly: true,  width: 175 },
@@ -467,7 +483,7 @@ function initTable(data) {
     columns: COL_DEFS,
     colHeaders: COL_DEFS.map(function(c) { return c.title; }),
     rowHeaders: false,
-    stretchH: 'none',
+    stretchH: isMobile ? 'last' : 'none',
     autoColumnSize: false,
     manualColumnResize: true,
     height: calcTableHeight(),
@@ -511,7 +527,7 @@ function initTable(data) {
       if (!rowData) return props;
 
       var isNew    = (row >= _origLen);
-      var nameCol  = isMobile ? 3 : 2;
+      var nameCol  = isMobile ? -1 : 2;
       var limitCol = isMobile ? 2 : 4;
       var cardCol  = 1; // index in COL_DEFS
 

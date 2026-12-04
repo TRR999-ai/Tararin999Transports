@@ -14,10 +14,10 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="./glass.css?v=1">
-<link rel="stylesheet" href="./ui-fx.css?v=1">
+<link rel="stylesheet" href="./ui-fx.css?v=2">
 <script>
 /* App version — bump on every deploy so you can tell if the live site updated */
-var APP_VERSION='v1.23.0 (2026-12-04)';
+var APP_VERSION='v1.24.0 (2026-12-04)';
 /* Dark mode + accent — apply BEFORE render to prevent flash */
 (function(){
   if(localStorage.getItem('trr_dark_mode')==='1')
@@ -180,6 +180,7 @@ html.dark #topbar{
 }
 .tb-menu-icon:hover{background:var(--glass-bg-subtle)}
 .tb-title{font-size:15px;font-weight:700;color:var(--text);letter-spacing:.4px}
+.pf-ic{display:none;font-style:normal}
 .net-badge{font-size:10px;line-height:1;color:var(--green,#16a34a);transition:color .3s;cursor:default}
 .net-badge.offline{color:var(--red,#dc2626)}
 .net-badge.offline::after{content:" ออฟไลน์";font-size:10px;font-weight:600;letter-spacing:0}
@@ -485,6 +486,13 @@ html.dark .contact-row a,html.dark .contact-link{color:var(--accent2)}
   .tb-title{font-size:13px}
   .tb-badge{display:none}
   .pf-switch-btn span{display:none}
+  .pf-switch-btn .pf-ic{display:inline}
+  .pf-switch-btn{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+  .tb-menu-icon{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center}
+  .tb-title,.pf-badge-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tb-left{min-width:0;flex:1;gap:4px}
+  .tb-right{gap:6px;flex-shrink:0}
+  .pf-badge-name{max-width:76px}
   .content-inner{padding:20px 10px 30px}
   .portal-heading{font-size:17px}
   .cards-row{gap:10px}
@@ -907,8 +915,8 @@ html.dark .pf-orb{opacity:.22}
         <div class="pf-badge-av" id="hdr-pf-av"></div>
         <span class="pf-badge-name" id="hdr-pf-name">—</span>
       </div>
-      <button class="pf-switch-btn" onclick="openCurrentPfEdit()">แก้ไขโปรไฟล์</button>
-      <button class="pf-switch-btn" onclick="switchProfile()">เปลี่ยนโปรไฟล์</button>
+      <button class="pf-switch-btn" onclick="openCurrentPfEdit()" title="แก้ไขโปรไฟล์" aria-label="แก้ไขโปรไฟล์"><i class="pf-ic">✏️</i><span>แก้ไขโปรไฟล์</span></button>
+      <button class="pf-switch-btn" onclick="switchProfile()" title="เปลี่ยนโปรไฟล์" aria-label="เปลี่ยนโปรไฟล์"><i class="pf-ic">🔁</i><span>เปลี่ยนโปรไฟล์</span></button>
     </div>
   </header>
 
@@ -950,6 +958,15 @@ html.dark .pf-orb{opacity:.22}
           </div>
           <div class="card-title">ต้นทุนน้ำมัน<br>TRR Transport</div>
           <div class="card-sub-bar">FUEL MANAGER</div>
+        </div>
+
+        <!-- ── Fuel slip ── -->
+        <div class="portal-card" onclick="navTo('./fuelslip/index.html','ใบแจ้งค่าน้ำมัน')">
+          <div class="card-icon-area">
+            <div class="card-icon-circle"><svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></div>
+          </div>
+          <div class="card-title">ใบแจ้ง<br>ค่าน้ำมัน</div>
+          <div class="card-sub-bar">FUEL SLIP</div>
         </div>
 
         <!-- ── Price Board ── -->

@@ -169,6 +169,17 @@ html.dark[data-accent="emerald"]{--accent:#34d399;--primary2:#059669;--primary3:
 html.dark[data-accent="rose"]{--accent:#fb7185;--primary2:#e11d48;--primary3:#fb7185;--sb-accent:#fb7185;--sb-text-active:#fda4af;--input-focus:#fb7185;--badge-text:#fda4af;}
 html.dark[data-accent="sunset"]{--accent:#fb923c;--primary2:#ea580c;--primary3:#fb923c;--sb-accent:#fb923c;--sb-text-active:#fdba74;--input-focus:#fb923c;--badge-text:#fdba74;}
 
+/* ── Touch devices (phone + iPad) ──
+   iOS zooms the page when a focused field's font is under 16px. !important
+   because page-level selectors (.fld input etc.) are more specific. */
+@media (pointer:coarse){
+  input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+}
+
+/* Inside the portal the sidebar already has the theme switch; the floating
+   per-page toggle only covers buttons (Export etc.) */
+html.in-iframe #dark-toggle{display:none!important}
+
 /* ── Respect reduced-motion ── */
 @media(prefers-reduced-motion:reduce){
   .trr-enter{animation:none;opacity:1;transform:none}
