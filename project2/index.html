@@ -11,168 +11,128 @@
   <script src="https://cdn.jsdelivr.net/npm/handsontable@6.2.2/dist/handsontable.full.min.js"></script>
   <!-- SheetJS for xlsx export -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');var _a=localStorage.getItem('trr_accent');if(_a&&_a!=='ocean')document.documentElement.setAttribute('data-accent',_a);</script>
+  <script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');</script>
   <link rel="stylesheet" href="../glass.css?v=2">
   <link rel="stylesheet" href="../ui-fx.css?v=3">
   <script src="../ui-fx.js?v=1"></script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: 'Prompt','Noto Sans Thai',Arial,sans-serif; font-size: 14px; background: linear-gradient(140deg,var(--bg-from) 0%,var(--bg-mid) 50%,var(--bg-to) 100%); background-attachment: fixed; color: var(--text); min-height: 100vh; display: flex; flex-direction: column; animation: pgFade .22s ease; }
-    @keyframes pgFade{from{opacity:0}to{opacity:1}}
+    html, body { height: 100%; }
+    body { font-family: 'Anuphan','Leelawadee UI',sans-serif; font-size: 14px; background: var(--canvas); color: var(--text); height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto; font-variant-numeric: tabular-nums; }
+    button { font-family: inherit; }
+    button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-    /* ─── Header ─── */
-    #header { background: var(--glass-bg); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-bottom: 1px solid var(--glass-border); color: var(--text); padding: 10px 16px; display: flex; align-items: center; gap: 12px; position: sticky; top: 0; z-index: 200; box-shadow: var(--glass-shadow); }
-    .header-logo { height: 44px; width: 44px; border-radius: 50%; object-fit: cover; flex-shrink: 0; }
-    .header-info { flex: 1; min-width: 0; }
-    .header-info h1 { font-size: 15px; font-weight: 700; line-height: 1.3; }
-    .header-info small { display: block; font-size: 11px; opacity: .65; font-weight: 400; }
-    #stats-bar { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; }
-    .stat { color: var(--text2); white-space: nowrap; }
-    .stat b { color: var(--primary); font-weight: 700; }
-    html.dark .stat { color: rgba(180,210,255,0.75); }
-    html.dark .stat b { color: var(--accent2); }
-    .header-back { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; background: var(--glass-bg-subtle); backdrop-filter: var(--blur-xs); border: 1px solid var(--glass-border); border-radius: 7px; color: var(--text); font-size: 12px; font-weight: 600; text-decoration: none; white-space: nowrap; transition: background .15s; flex-shrink: 0; }
-    .header-back:hover { background: var(--glass-bg); border-color: var(--accent3); }
+    /* one centred column, same width as the portal home feed */
+    #header, #summary, #toolbar, #instructions, #warning-bar, #table-wrap, #export-bar { width: 100%; max-width: 784px; margin-left: auto; margin-right: auto; }
 
-    /* ─── Toolbar ─── */
-    #toolbar { background: var(--glass-bg); backdrop-filter: var(--blur-sm); -webkit-backdrop-filter: var(--blur-sm); border-bottom: 1px solid var(--glass-border); padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; position: sticky; top: 55px; z-index: 150; }
-    .tb-left { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-    .tb-right { display: flex; gap: 8px; align-items: center; }
-    .card-mgmt-hint { font-size: 12px; color: #888; }
-    .btn { display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; white-space: nowrap; transition: background .15s, color .15s, border-color .15s; font-family: inherit; }
-    #add-card-btn { background: linear-gradient(135deg,var(--primary2),var(--accent)); color: #fff; }
-    #add-card-btn:hover { background: linear-gradient(135deg,var(--primary),var(--primary2)); transform:translateY(-1px); }
-    #del-card-btn { background: var(--glass-bg-subtle); color: #c62828; border: 1.5px solid rgba(220,38,38,0.3); }
-    #del-card-btn:hover:not(:disabled) { background: rgba(220,38,38,0.08); border-color: #c62828; }
-    #del-card-btn:disabled { opacity: .38; cursor: default; }
-    #paste-btn { background: var(--glass-bg-subtle); color: var(--primary); border: 1.5px solid var(--glass-border-sm); }
-    #paste-btn:hover { background: var(--glass-bg); border-color: var(--accent3); }
-    #pull-btn { background: linear-gradient(135deg,var(--primary2),var(--accent)); color: #fff; }
-    #pull-btn:hover { background: linear-gradient(135deg,var(--primary),var(--primary2)); transform: translateY(-1px); }
-    #info-toggle { width: 28px; height: 28px; border-radius: 50%; background: var(--glass-bg-subtle); color: var(--primary); border: 1.5px solid var(--glass-border-sm); font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background .15s; font-family: inherit; }
-    #info-toggle:hover { background: var(--glass-bg); }
+    #header { display: flex; align-items: center; gap: 10px; padding: 14px 16px 0; }
+    .header-logo { width: 36px; height: 36px; border-radius: 50%; }
+    #header h1 { font-size: 18px; font-weight: 700; }
+    html.in-iframe #header { display: none; }
 
-    /* ─── Credit-limit set switcher ─── */
-    .set-switch { display: inline-flex; align-items: center; gap: 4px; background: var(--glass-bg-subtle); border: 1.5px solid var(--glass-border-sm); border-radius: 9px; padding: 3px; }
-    .set-switch .lbl { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 6px 0 4px; }
-    .setbtn { padding: 5px 13px; border-radius: 6px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: none; background: transparent; color: var(--text); font-family: inherit; transition: .15s; }
-    .setbtn:hover { background: var(--glass-bg); }
-    .setbtn.active { background: linear-gradient(135deg,var(--primary2),var(--accent)); color: #fff; box-shadow: 0 2px 8px rgba(31,60,180,.25); }
+    /* total limit of the set on screen */
+    #summary { padding: 14px 16px 0; }
+    .sum-card { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; padding: 13px 18px; border-radius: 16px; background: #283C90; color: #fff; }
+    html.dark .sum-card { background: #22306B; }
+    .sum-main span { display: block; font-size: 13px; opacity: .85; }
+    .sum-main b { font-size: 28px; font-weight: 700; line-height: 1.2; }
+    #stats-bar { display: flex; gap: 14px; font-size: 12.5px; }
+    .stat { opacity: .85; white-space: nowrap; text-align: right; }
+    .stat b { display: block; font-size: 17px; font-weight: 700; opacity: 1; }
 
-    /* ─── Instructions (collapsible) ─── */
-    #instructions { background: var(--glass-bg-subtle); backdrop-filter: var(--blur-xs); border-left: 4px solid var(--accent); padding: 8px 14px; font-size: 13px; color: var(--text); line-height: 1.7; }
-    #instructions code { background: #dde3ff; padding: 1px 5px; border-radius: 3px; font-family: monospace; }
+    /* set switcher + actions */
+    #toolbar { padding: 10px 16px 0; display: flex; flex-direction: column; gap: 8px; }
+    .set-switch { display: grid; grid-template-columns: repeat(3,1fr); gap: 4px; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+    .setbtn { min-height: 38px; border: 0; border-radius: 10px; background: transparent; color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+    .setbtn:hover { background: var(--tint); }
+    .setbtn.active { background: var(--tint); color: var(--accent); font-weight: 700; }
+    .actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+    .btn { min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13.5px; font-weight: 600; cursor: pointer; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:hover:not(:disabled) { background: var(--tint); }
+    .btn:disabled { opacity: .4; cursor: default; }
+    #pull-btn { background: #283C90; border-color: #283C90; color: #fff; }
+    #pull-btn:hover { background: #1F2F73; }
+    #del-card-btn:not(:disabled) { color: var(--red); border-color: var(--red); }
+    #info-toggle { width: 40px; padding: 0; border-radius: 50%; }
+    #sel-hint { font-size: 12px; color: var(--muted); margin-left: auto; }
 
-    /* ─── Warning bar ─── */
-    #warning-bar { display: none; background: #fff3e0; border-left: 4px solid #f57c00; padding: 7px 14px; font-size: 13px; color: #e65100; }
+    #instructions { margin-top: 8px; padding: 10px 16px; font-size: 13px; line-height: 1.7; color: var(--text2); }
+    #instructions code { background: var(--tint); padding: 1px 5px; border-radius: 4px; font-family: monospace; }
+    #warning-bar { display: none; padding: 8px 16px; font-size: 13px; color: var(--amber); }
 
-    /* ─── Table ─── */
-    #table-wrap { margin: 8px; flex: 1; overflow: auto; border-radius: 8px; box-shadow: var(--glass-shadow); background: var(--glass-bg); backdrop-filter: var(--blur-sm); border: 1px solid var(--glass-border); max-height: calc(100vh - 200px); }
-    #hot-container { min-width: 100%; }
-    .handsontable thead th,
-    .handsontable .ht_clone_top thead th,
-    .handsontable .ht_clone_top_left thead th { background: #1B2770 !important; color: #fff !important; font-weight: 600; }
-    .handsontable .colHeader { color: #fff !important; }
-    .handsontable td { color: #1e2a5e !important; }
-    .handsontable .htReadOnly { background: rgba(236,245,255,0.85) !important; color: #1e2a5e !important; }
-    html.dark .handsontable thead th,
-    html.dark .handsontable .ht_clone_top thead th,
-    html.dark .handsontable .ht_clone_top_left thead th { background: #0d2050 !important; }
-    html.dark .handsontable td { background: rgba(8,16,48,0.88) !important; color: rgba(210,228,255,0.9) !important; }
-    html.dark .handsontable .htReadOnly { background: rgba(10,20,55,0.7) !important; color: rgba(180,210,255,0.85) !important; }
-    html.dark .handsontable tr:nth-child(even) td { background: rgba(12,22,60,0.85) !important; }
-    html.dark .handsontable td.current { background: rgba(37,99,235,0.22) !important; }
-    html.dark .handsontable td.area { background: rgba(37,99,235,0.12) !important; }
-    html.dark .handsontable .htBorderBox { border-color: rgba(96,165,250,0.5) !important; }
-    .handsontable td.cell-warn { background: #fff3e0 !important; }
-    .handsontable td.cell-limit { background: #e8f5e9 !important; font-weight: 600; color: #1b5e20; }
-    .handsontable td.cell-limit-default { color: #999; }
-    .handsontable td.cell-new { background: #E8F5E9 !important; }
-    .handsontable td.cell-new-card { background: #E8F5E9 !important; color: #1b5e20 !important; font-weight: 700; }
+    /* table card */
+    #table-wrap { flex: 1 0 auto; height: 0; min-height: 320px; padding: 10px 16px 0; overflow: hidden; }
+    #hot-container { width: 100%; height: 100%; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 16px; }
+    .handsontable { font-family: inherit; font-size: 14px; color: var(--text); }
+    .handsontable th, .handsontable td { border-color: var(--line) !important; }
+    .handsontable thead th, .handsontable .ht_clone_top thead th, .handsontable .ht_clone_top_left thead th { background: var(--glass-bg-subtle) !important; color: var(--muted) !important; font-weight: 600; height: 36px; vertical-align: middle; }
+    .handsontable .colHeader { color: var(--muted) !important; line-height: 36px; }
+    .handsontable td { background: var(--surface) !important; color: var(--text) !important; height: 34px; line-height: 34px; vertical-align: middle; padding: 0 8px; }
+    .handsontable td.htReadOnly { color: var(--text2) !important; }
+    .handsontable td.cell-limit { color: var(--money) !important; font-weight: 700; font-size: 15px; }
+    .handsontable td.cell-limit-default { color: var(--muted) !important; }
+    .handsontable td.cell-warn { background: var(--amber-bg) !important; }
+    .handsontable td.cell-new, .handsontable td.cell-new-card { background: var(--green-bg) !important; }
+    .handsontable td.cell-new-card { color: var(--money) !important; font-weight: 700; }
+    .handsontable td.area, .handsontable td.current { background: var(--tint) !important; }
+    .handsontableInput { border-radius: 0 !important; background: var(--surface) !important; color: var(--text) !important; font-family: inherit !important; }
 
-    /* ─── Export bar ─── */
-    #export-bar { position: sticky; bottom: 0; background: var(--glass-bg); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border-top: 1px solid var(--glass-border); padding: 8px 14px; padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: center; justify-content: space-between; gap: 8px; z-index: 100; }
-    #status-msg { font-size: 12px; color: #888; flex: 1; }
-    #status-msg.error { color: #c62828; }
-    #status-msg.ok { color: #2e7d32; }
-    #export-btn { background: #1b5e20; color: #fff; border: none; padding: 9px 20px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; transition: background .15s; }
-    #export-btn:hover:not(:disabled) { background: #2e7d32; }
-    #export-btn:disabled { background: #9e9e9e; cursor: default; }
+    /* export bar */
+    #export-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 16px; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+    #status-msg { flex: 1; min-height: 18px; font-size: 12.5px; line-height: 18px; color: var(--muted); }
+    #status-msg.error { color: var(--red); }
+    #status-msg.ok { color: var(--money); }
+    #export-btn { min-height: 44px; padding: 0 20px; border: 0; border-radius: 12px; background: #283C90; color: #fff; font-size: 14px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    #export-btn:disabled { opacity: .4; cursor: default; }
 
-    /* ─── Modals ─── */
-    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 8000; padding: 16px; }
+    /* modals */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(10,14,21,.55); display: flex; align-items: center; justify-content: center; z-index: 8000; padding: 16px; }
     .modal-overlay.hidden { display: none; }
-    .modal-box { background: var(--glass-bg-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); border: 1px solid var(--glass-border); border-radius: 12px; padding: 22px; width: 100%; max-width: 420px; box-shadow: var(--glass-shadow-lg); }
-    .modal-box h3 { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
-    .modal-box p { font-size: 13px; color: #666; margin-bottom: 10px; line-height: 1.5; }
-    #paste-area { width: 100%; height: 180px; border: 1.5px solid var(--input-border); border-radius: 7px; padding: 8px; font-size: 16px; font-family: monospace; resize: vertical; background: var(--input-bg); color: var(--text); }
-    #paste-area:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
-    .modal-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
-    .modal-actions button { padding: 8px 20px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; border: none; font-family: inherit; }
-    #modal-cancel { background: var(--glass-bg-subtle); color: var(--text); border: 1px solid var(--glass-border); }
-    #modal-clear { background: rgba(230,81,0,0.1); color: #e65100; border: 1.5px solid rgba(230,81,0,0.3); }
-    #modal-ok { background: #1b5e20; color: #fff; }
-    #ac-modal-cancel { background: var(--glass-bg-subtle); color: var(--text); border: 1px solid var(--glass-border); }
-    #ac-modal-ok { background: linear-gradient(135deg,var(--primary2),var(--accent)); color: #fff; }
+    .modal-box { width: 100%; max-width: 420px; max-height: 92dvh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; }
     #add-card-modal .modal-box { max-width: 480px; }
+    .modal-box h3 { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+    .modal-box p { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.55; }
+    #paste-area, #ac-bulk { width: 100%; border: 1px solid var(--input-border) !important; border-radius: 12px; padding: 10px; font-size: 16px; font-family: monospace; resize: vertical; background: var(--input-bg); color: var(--text); }
+    #paste-area { height: 180px; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 12px; justify-content: flex-end; }
+    .modal-actions button { min-height: 40px; padding: 0 18px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 13.5px; font-weight: 600; cursor: pointer; }
+    #modal-ok, #ac-modal-ok { background: #283C90 !important; border-color: #283C90 !important; color: #fff !important; }
     .add-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
-    .add-form-grid label { font-size: 12px; color: var(--muted); font-weight: 600; display: block; margin-bottom: 4px; }
-    .add-form-grid input, .add-form-grid select { width: 100%; border: 1.5px solid var(--input-border); border-radius: 7px; padding: 7px 10px; font-size: 14px; font-family: inherit; background: var(--input-bg); color: var(--text); }
-    .add-form-grid input:focus, .add-form-grid select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59,130,246,0.15); }
-    .add-form-full { grid-column: 1 / -1; }
+    .add-form-grid label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .add-form-grid input { width: 100%; min-height: 40px; border: 1px solid var(--input-border); border-radius: 12px; padding: 7px 10px; font-size: 14px; font-family: inherit; background: var(--input-bg); color: var(--text); }
+    input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
     .add-tabs { display: flex; gap: 4px; margin-bottom: 12px; }
-    .add-tab { padding: 6px 16px; border-radius: 7px; font-size: 13px; font-weight: 600; cursor: pointer; border: 1.5px solid var(--glass-border); background: var(--glass-bg-subtle); color: var(--text2); font-family: inherit; }
-    .add-tab.active { background: linear-gradient(135deg,var(--primary2),var(--accent)); color: #fff; border-color: transparent; }
+    .add-tab { min-height: 36px; padding: 0 14px; border-radius: 10px; border: 0; background: transparent; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+    .add-tab.active { background: var(--tint); color: var(--accent); }
 
-    /* ─── Loading overlay ─── */
-    #loading { position: fixed; inset: 0; background: var(--glass-bg-strong); backdrop-filter: var(--blur); -webkit-backdrop-filter: var(--blur); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; }
-    .spinner { width: 44px; height: 44px; border: 5px solid var(--glass-border); border-top-color: var(--primary); border-radius: 50%; animation: spin .7s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    #loading p { margin-top: 14px; color: #555; font-size: 14px; }
+    #loading { position: fixed; inset: 0; background: var(--canvas); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; }
     #loading.hidden { display: none; }
+    #loading p { margin-top: 14px; color: var(--muted); }
+    .spinner { width: 40px; height: 40px; border: 4px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    html.in-iframe #qnav { display: none !important; }
 
-    /* ─── Responsive ─── */
-    @media(max-width:899px){ #header{padding:8px 12px} #stats-bar{display:none} #toolbar{top:51px;padding:7px 10px} }
-    @media(max-width:639px){ #header{flex-wrap:wrap;gap:6px}.header-info h1{font-size:13px} #table-wrap{margin:4px 4px 0;max-height:none;overflow:visible} #export-bar{flex-wrap:wrap;gap:6px} #status-msg{font-size:11px} #export-btn{width:100%;padding:9px;font-size:13px} .add-form-grid{grid-template-columns:1fr} }
-    @media(max-width:480px){ input,select,textarea{font-size:16px!important} #export-bar{flex-direction:column;align-items:stretch} .add-form-grid input,.add-form-grid select{min-height:40px} #table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch} }
-    html.in-iframe #header .header-logo,html.in-iframe #header .header-info{display:none!important}
-  html.in-iframe #header{padding:6px 16px!important;min-height:0!important}
-  html.in-iframe #toolbar{top:15px!important}
-  html.in-iframe #qnav{display:none!important}
-  /* iPad portrait: drop the label so the toolbar stays on one row */
-  @media(min-width:640px) and (max-width:899px){ .set-switch .lbl{display:none} .tb-left .btn{padding:7px 10px} }
-  /* ── Phone: compact toolbar so the table gets the screen ── */
-  @media(max-width:639px){
-    html.in-iframe #header{display:none}
-    html.in-iframe #toolbar{top:0!important}
-    #toolbar{flex-wrap:nowrap;align-items:flex-end;gap:6px;padding:8px}
-    .tb-left{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-    .tb-left .btn{justify-content:center;min-height:40px;padding:6px 4px;font-size:12.5px}
-    .set-switch{grid-column:1/-1;display:flex}
-    .set-switch .lbl{display:none}
-    .setbtn{flex:1;min-height:36px;padding:4px}
-    #pull-btn{grid-column:1/-1}
-    .tb-right{flex-direction:column;gap:2px}
-    #info-toggle{width:40px;height:40px}
-    #sel-hint{font-size:10px}
-  }
-  /* ── Dark mode overrides ── */
-  html.dark #instructions code{background:rgba(99,102,241,0.18);color:var(--accent2);}
-  html.dark #warning-bar{background:rgba(245,124,0,0.12);border-left-color:#f97316;color:#fb923c;}
-  html.dark .handsontable td.cell-warn{background:rgba(249,115,22,0.15)!important;color:rgba(210,228,255,0.9)!important;}
-  html.dark .handsontable td.cell-limit{background:rgba(22,163,74,0.15)!important;color:#4ade80!important;}
-  html.dark .handsontable td.cell-new{background:rgba(22,163,74,0.15)!important;}
-  html.dark .handsontable td.cell-new-card{background:rgba(22,163,74,0.15)!important;color:#4ade80!important;}
-  html.dark .modal-box p{color:var(--text2);}
-  html.dark #loading p{color:var(--text2);}
-  html.dark .card-mgmt-hint{color:var(--muted);}
-  html.dark #status-msg{color:var(--muted);}
-  html.dark #status-msg.error{color:#f87171;}
-  html.dark #status-msg.ok{color:#4ade80;}
+    /* phone: edge-to-edge table, actions in a grid, full-width export */
+    @media (max-width: 639px) {
+      #summary, #toolbar, #table-wrap { padding-left: 10px; padding-right: 10px; }
+      #summary { padding-top: 10px; }
+      .sum-card { padding: 10px 14px; border-radius: 14px; flex-wrap: nowrap; }
+      .sum-main b { font-size: 24px; }
+      #stats-bar { gap: 10px; font-size: 11px; }
+      .stat b { font-size: 14px; }
+      .stat.hide-sm { display: none; }
+      .actions { display: grid; grid-template-columns: repeat(3,1fr) 40px; }
+      .actions .btn { padding: 0 4px; font-size: 12.5px; }
+      #pull-btn { grid-column: 1 / -1; }
+      #sel-hint { display: none; }
+      .handsontable th, .handsontable td { font-size: 13.5px; }
+      #export-bar { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
+      #status-msg { flex: none; font-size: 11.5px; text-align: center; }
+      .add-form-grid { grid-template-columns: 1fr; }
+    }
   </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add('in-iframe');</script>
-  <link rel="stylesheet" href="../glass-components.css?v=1">
 </head>
 <body>
 <script>(function(){var pw=localStorage.getItem('trr_pw_hash'),ses=localStorage.getItem('trr_session');if(pw&&ses===pw)return;try{sessionStorage.setItem('trr_redirect',location.href);}catch(e){}location.replace('../index.html');})();</script>
@@ -183,37 +143,35 @@
   <p>กำลังโหลดข้อมูล...</p>
 </div>
 
-<!-- Header with inline stats -->
 <div id="header">
-  <img class="header-logo" src="../TRR999logo.png" alt="TRR">
-  <div class="header-info">
-    <small>Fleet Card Management</small>
-    <h1>Batch Update — วงเงินบัตรน้ำมัน</h1>
-  </div>
-  <div id="stats-bar">
-    <span class="stat">ทั้งหมด <b id="s-total">—</b></span>
-    <span class="stat">กรอก <b id="s-filled">—</b></span>
-    <span class="stat">default <b id="s-default">—</b></span>
-  </div>
+  <img class="header-logo" src="../TRR999logo.png" alt="">
+  <h1>วงเงินบัตรน้ำมัน</h1>
 </div>
 
-<!-- Toolbar -->
-<div id="toolbar">
-  <div class="tb-left">
-    <button id="add-card-btn" class="btn" onclick="openAddCardModal()">＋ เพิ่มบัตร</button>
-    <button id="del-card-btn" class="btn" onclick="deleteSelectedRows()" disabled>ลบที่เลือก</button>
-    <button id="paste-btn" class="btn" onclick="openPasteModal()">วางวงเงิน</button>
-    <span class="set-switch">
-      <span class="lbl">ชุดบัตร</span>
-      <button id="set-1" class="setbtn active" onclick="switchSet(1)">ชุด 1</button>
-      <button id="set-2" class="setbtn" onclick="switchSet(2)">ชุด 2</button>
-      <button id="set-3" class="setbtn" onclick="switchSet(3)">ชุด 3</button>
-    </span>
-    <button id="pull-btn" class="btn" onclick="applyTransportTotals()" title="ดึงวงเงิน (รวมเงินทั้งหมด) จากชีทเดือนปัจจุบัน + tr">ดึงยอดจากชีท</button>
+<section id="summary">
+  <div class="sum-card">
+    <div class="sum-main"><span id="s-set">วงเงินรวม</span><b id="s-sum">—</b></div>
+    <div id="stats-bar">
+      <span class="stat hide-sm">บัตร <b id="s-total">—</b></span>
+      <span class="stat">มียอด <b id="s-filled">—</b></span>
+      <span class="stat">ยังเป็น 1 <b id="s-default">—</b></span>
+    </div>
   </div>
-  <div class="tb-right">
-    <span class="card-mgmt-hint" id="sel-hint"></span>
-    <button id="info-toggle" onclick="(function(){var el=document.getElementById('instructions');el.style.display=el.style.display==='block'?'none':'block';})()" title="วิธีใช้">?</button>
+</section>
+
+<div id="toolbar">
+  <div class="set-switch" role="group" aria-label="ชุดบัตร">
+    <button id="set-1" class="setbtn active" onclick="switchSet(1)">ชุด 1</button>
+    <button id="set-2" class="setbtn" onclick="switchSet(2)">ชุด 2</button>
+    <button id="set-3" class="setbtn" onclick="switchSet(3)">ชุด 3</button>
+  </div>
+  <div class="actions">
+    <button id="pull-btn" class="btn" onclick="applyTransportTotals()" title="ดึงวงเงิน (รวมเงินทั้งหมด) จากชีทเดือนปัจจุบัน + tr">ดึงยอดจากชีท</button>
+    <button id="paste-btn" class="btn" onclick="openPasteModal()">วางวงเงิน</button>
+    <button id="add-card-btn" class="btn" onclick="openAddCardModal()">เพิ่มบัตร</button>
+    <button id="del-card-btn" class="btn" onclick="deleteSelectedRows()" disabled>ลบที่เลือก</button>
+    <button id="info-toggle" class="btn" onclick="(function(){var el=document.getElementById('instructions');el.style.display=el.style.display==='block'?'none':'block';window.dispatchEvent(new Event('resize'));})()" title="วิธีใช้" aria-label="วิธีใช้">?</button>
+    <span id="sel-hint"></span>
   </div>
 </div>
 
@@ -257,15 +215,15 @@
 
     <!-- Bulk tab -->
     <div id="add-tab-bulk" style="display:none">
-      <p style="font-size:13px;color:#555;margin-bottom:8px">
+      <p>
         วางหมายเลขบัตร <b>ทีละบรรทัด</b> — วงเงิน default = 1 (แก้ได้ในตารางหลังเพิ่ม)
       </p>
-      <textarea id="ac-bulk" style="width:100%;height:150px;border:1.5px solid #ddd;border-radius:6px;padding:8px;font-size:14px;font-family:monospace;resize:vertical" placeholder="6000000XXXXXXXXX&#10;6000000XXXXXXXXX&#10;..."></textarea>
+      <textarea id="ac-bulk" style="height:150px" placeholder="6000000XXXXXXXXX&#10;6000000XXXXXXXXX&#10;..."></textarea>
     </div>
 
     <div class="modal-actions">
       <button onclick="closeAddCardModal()" id="ac-modal-cancel">ยกเลิก</button>
-      <button onclick="applyAddCard()" id="ac-modal-ok">＋ เพิ่ม</button>
+      <button onclick="applyAddCard()" id="ac-modal-ok">เพิ่มบัตร</button>
     </div>
   </div>
 </div>
@@ -329,11 +287,12 @@ var COL_DEFS = isMobile ? [
 
 // ─────────────────────────────────────────────
 function calcTableHeight(){
-  var el=document.getElementById('hot-container');
-  if(!el)return 400;
-  var top=el.getBoundingClientRect().top+window.scrollY;
-  return Math.max(200,window.innerHeight-top-16);
+  // measure the wrapper: Handsontable sets an inline height on #hot-container itself
+  var el=document.getElementById('table-wrap');
+  if(!el) return 400;
+  return Math.max(200, el.clientHeight - parseFloat(getComputedStyle(el).paddingTop));
 }
+if(window.ResizeObserver)new ResizeObserver(function(){if(hot)hot.updateSettings({height:calcTableHeight()});}).observe(document.getElementById('table-wrap'));
 window.addEventListener('resize',function(){if(hot)hot.updateSettings({height:calcTableHeight()});});
 
 // ─────────────────────────────────────────────
@@ -483,11 +442,12 @@ function initTable(data) {
     columns: COL_DEFS,
     colHeaders: COL_DEFS.map(function(c) { return c.title; }),
     rowHeaders: false,
-    stretchH: isMobile ? 'last' : 'none',
+    stretchH: 'last',
     autoColumnSize: false,
+    rowHeights: 35,                         // must match the td CSS, or the scroll length comes up short
     manualColumnResize: true,
     height: calcTableHeight(),
-    fixedColumnsLeft: isMobile ? 2 : 3,    // mobile: pin # + หมายเลขบัตร เท่านั้น
+    fixedColumnsLeft: 0,                    // every column fits; frozen clones misaligned rows
     contextMenu: false,
     allowInsertRow: false,
     allowRemoveRow: false,
@@ -583,6 +543,9 @@ function updateStats() {
   var total   = data.length;
   var def     = data.filter(function(r) { return r.limit <= 1; }).length;
   var filled  = total - def;
+  var sum     = data.reduce(function(s, r) { var v = Number(r.limit) || 0; return v > 1 ? s + v : s; }, 0);
+  document.getElementById('s-sum').textContent = Math.round(sum).toLocaleString('en-US') + ' ฿';
+  document.getElementById('s-set').textContent = 'วงเงินรวม ชุด ' + activeSet;
   document.getElementById('s-total').textContent   = total;
   document.getElementById('s-filled').textContent  = filled;
   document.getElementById('s-default').textContent = def;
