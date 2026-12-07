@@ -391,7 +391,7 @@ function renderDay(){
     var kmHtml=km===''?'<span class="badge miss">ไม่มีระยะ</span>':fmtNum(total)+' กม.'+(total!==km?'<small>'+fmtNum(km)+(total>km?' + ':' − ')+fmtNum(Math.abs(total-km))+'</small>':'');
     var bits=[];
     var line=rowCalc(spec,r,'สายงาน');if(line)bits.push(esc(line));
-    var cost=rowCalc(spec,r,'ค่าน้ำมัน');if(cost&&!/^[0.,\s฿-]*$/.test(cost))bits.push('น้ำมัน <b>'+esc(cost)+'</b>');
+    var cost=name?rowCalc(spec,r,'ค่าน้ำมัน'):'';if(cost&&!/^[0.,\s฿-]*$/.test(cost))bits.push('น้ำมัน <b>'+esc(cost)+'</b>');
     var st=timeOf(rowVal(spec,r,'start')),en=timeOf(rowVal(spec,r,'end'));
     if(st||en)bits.push((st||'–')+' → '+(en||'–'));
     if(note)bits.push('หมายเหตุ <b>'+esc(note)+'</b>');
