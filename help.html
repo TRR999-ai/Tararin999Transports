@@ -8,13 +8,12 @@
 <link rel="stylesheet" href="./glass.css?v=2">
 <link rel="stylesheet" href="./ui-fx.css?v=3">
 <script src="./ui-fx.js?v=1"></script>
-<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');var _a=localStorage.getItem('trr_accent');if(_a&&_a!=='ocean')document.documentElement.setAttribute('data-accent',_a);</script>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');</script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 html,body{min-height:100%;}
 body{
-  font-family:'Prompt','Leelawadee UI',Tahoma,sans-serif;font-size:14px;
+  font-size:14px;
   color:var(--text);
   background:linear-gradient(140deg,var(--bg-from) 0%,var(--bg-mid) 50%,var(--bg-to) 100%);
   background-attachment:fixed;
@@ -138,9 +137,53 @@ html.in-iframe #sidebar,html.in-iframe #qnav{display:none!important}
 html.in-iframe #main{max-width:100%!important;padding:20px 28px 40px!important}
 /* ── Dark mode overrides ── */
 html.dark .badge-green{background:rgba(34,197,94,0.18);color:#4ade80;}
+
+/* ═══ TARARIN 999 flat theme (tokens from glass.css) ═══ */
+body{background:var(--canvas)}
+.help-section{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--line);box-shadow:none;border-radius:16px;margin-bottom:16px}
+.help-section-hdr{background:var(--surface);border-bottom:1px solid var(--line);padding:16px 20px}
+.help-section-hdr .sys-icon{display:none}
+.help-section-hdr .sys-name{color:var(--text);font-size:16px;letter-spacing:0}
+.help-section-hdr .sys-desc{color:var(--muted);font-size:12px}
+.page-header{margin-bottom:20px}
+.step-group-title{text-transform:none;letter-spacing:0;font-size:14px;border-bottom:2px solid #FAB414}
+.step-num{background:var(--primary2);width:24px;height:24px;font-size:12px}
+html.dark .step-num{background:var(--primary)}
+.step-txt{font-size:14px;line-height:1.65}
+.step-txt b{color:var(--text)}
+html.dark .step-txt b{color:var(--text)}
+.tip{background:var(--tint);border:none;border-left:3px solid var(--accent);border-radius:10px}
+.note{background:var(--canvas);border:1px solid var(--line);border-radius:10px}
+.tip-txt,.note-txt{font-size:13px}
+.feat-table th{background:var(--primary2)}
+.feat-table td{border-bottom-color:var(--line)}
+.badge-navy{background:var(--tint);color:var(--accent)}
+.divider{border-top-color:var(--line)}
+
+/* ── Inside the portal frame: section list becomes a sticky chip row ── */
+html.in-iframe body{flex-direction:column}
+html.in-iframe #mobile-nav,html.in-iframe #sb-overlay{display:none!important}
+html.in-iframe #sidebar{display:block!important;position:sticky!important;top:0!important;left:auto!important;width:100%!important;height:auto!important;min-height:0!important;z-index:50;overflow:visible;background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border-right:none;border-bottom:1px solid var(--line);box-shadow:none}
+html.in-iframe .sb-top,html.in-iframe .sb-group,html.in-iframe .sb-back{display:none}
+html.in-iframe .sb-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 24px 8px 10px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+html.in-iframe .sb-nav::-webkit-scrollbar{display:none}
+html.in-iframe .sb-link{width:auto;flex-shrink:0;white-space:nowrap;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text2);font-size:13px;font-weight:600}
+html.in-iframe .sb-link .ic{display:none}
+html.in-iframe .sb-link.active{background:var(--tint);color:var(--accent);border-color:var(--accent);font-weight:700}
+html.in-iframe #main{max-width:960px!important;width:100%;margin:0 auto;padding:16px 20px 40px!important}
+@media(pointer:fine) and (min-width:900px){
+  html.in-iframe .sb-nav{flex-wrap:wrap;-webkit-mask-image:none;mask-image:none}
+  html.in-iframe .sb-link{min-height:34px}
+}
+@media(max-width:639px){
+  html.in-iframe #main{padding:12px 10px 32px!important}
+  html.in-iframe .page-header{display:none}
+  .help-section-hdr{padding:14px 16px}
+  .help-body{padding:14px 16px}
+  .step-txt{font-size:14px}
+}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add('in-iframe');</script>
-  <link rel="stylesheet" href="./glass-components.css?v=1">
 </head>
 <body>
 <script>(function(){var pw=localStorage.getItem('trr_pw_hash'),ses=localStorage.getItem('trr_session');if(pw&&ses===pw)return;try{sessionStorage.setItem('trr_redirect',location.href);}catch(e){}location.replace('./index.html');})();</script>
@@ -162,15 +205,15 @@ html.dark .badge-green{background:rgba(34,197,94,0.18);color:#4ade80;}
   </div>
   <nav class="sb-nav">
     <div class="sb-group">ระบบหลัก</div>
-    <a class="sb-link active" onclick="scrollTo('sec-portal')"><span class="ic"></span>Portal & ล็อกอิน</a>
-    <a class="sb-link" onclick="scrollTo('sec-fleet-view')"><span class="ic"></span>Fleet Dashboard</a>
-    <a class="sb-link" onclick="scrollTo('sec-fleet-card')"><span class="ic"></span>Fleet Card Batch</a>
-    <a class="sb-link" onclick="scrollTo('sec-trr')"><span class="ic"></span>ต้นทุนน้ำมัน TRR</a>
-    <a class="sb-link" onclick="scrollTo('sec-price')"><span class="ic"></span>กระดานราคา</a>
-    <a class="sb-link" onclick="scrollTo('sec-transport')"><span class="ic"></span>งานขนส่ง</a>
+    <a class="sb-link active" onclick="goSec('sec-portal',this)"><span class="ic"></span>Portal & ล็อกอิน</a>
+    <a class="sb-link" onclick="goSec('sec-fleet-view',this)"><span class="ic"></span>Fleet Dashboard</a>
+    <a class="sb-link" onclick="goSec('sec-fleet-card',this)"><span class="ic"></span>Fleet Card Batch</a>
+    <a class="sb-link" onclick="goSec('sec-trr',this)"><span class="ic"></span>ต้นทุนน้ำมัน TRR</a>
+    <a class="sb-link" onclick="goSec('sec-price',this)"><span class="ic"></span>กระดานราคา</a>
+    <a class="sb-link" onclick="goSec('sec-transport',this)"><span class="ic"></span>งานขนส่ง</a>
     <div class="sb-group" style="margin-top:8px;">การตั้งค่า</div>
-    <a class="sb-link" onclick="scrollTo('sec-gas')"><span class="ic"></span>GAS Sync Setup</a>
-    <a class="sb-link" onclick="scrollTo('sec-stmt-setup')"><span class="ic"></span>Statement Setup</a>
+    <a class="sb-link" onclick="goSec('sec-gas',this)"><span class="ic"></span>GAS Sync Setup</a>
+    <a class="sb-link" onclick="goSec('sec-stmt-setup',this)"><span class="ic"></span>Statement Setup</a>
   </nav>
   <a class="sb-back" href="./index.html">← กลับหน้าหลัก</a>
 </aside>
@@ -549,11 +592,13 @@ html.dark .badge-green{background:rgba(34,197,94,0.18);color:#4ade80;}
 </main>
 
 <script>
-function scrollTo(id){
+// not named scrollTo: inside an inline onclick that name resolves to the link's own Element.scrollTo
+function goSec(id,link){
   var el=document.getElementById(id);
-  if(el)el.scrollIntoView({behavior:'smooth',block:'start'});
+  var bar=document.documentElement.classList.contains('in-iframe')?document.getElementById('sidebar').offsetHeight:0;
+  if(el)document.scrollingElement.scrollTo({top:el.getBoundingClientRect().top+document.scrollingElement.scrollTop-bar-12,behavior:'smooth'});
   document.querySelectorAll('.sb-link').forEach(function(l){l.classList.remove('active');});
-  event.target.closest('.sb-link').classList.add('active');
+  link.classList.add('active');
   // close sidebar on mobile after clicking a link
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sb-overlay').classList.remove('show');
@@ -562,15 +607,20 @@ function scrollTo(id){
 var sections=['sec-portal','sec-fleet-view','sec-fleet-card','sec-trr','sec-price','sec-transport','sec-gas','sec-stmt-setup'];
 var links=document.querySelectorAll('.sb-link');
 window.addEventListener('scroll',function(){
-  var scrollY=window.scrollY+80;
+  var scrollY=window.scrollY+(document.documentElement.classList.contains('in-iframe')?document.getElementById('sidebar').offsetHeight+20:80);
   var current='';
   sections.forEach(function(id){
     var el=document.getElementById(id);
     if(el&&el.offsetTop<=scrollY)current=id;
   });
+  var act=null;
   links.forEach(function(l){
-    l.classList.toggle('active',l.getAttribute('onclick')&&l.getAttribute('onclick').indexOf(current)!==-1);
+    var on=!!(l.getAttribute('onclick')&&l.getAttribute('onclick').indexOf(current)!==-1);
+    l.classList.toggle('active',on);if(on)act=l;
   });
+  // keep the active chip visible in the swipe row (frame layout)
+  var nav=document.querySelector('.sb-nav');
+  if(act&&nav&&nav.scrollWidth>nav.clientWidth)nav.scrollLeft+=act.getBoundingClientRect().left-nav.getBoundingClientRect().left-(nav.clientWidth-act.offsetWidth)/2;
 },{passive:true});
 </script>
 <script>
