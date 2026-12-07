@@ -8,8 +8,7 @@
 <link rel="stylesheet" href="./glass.css?v=2">
 <link rel="stylesheet" href="./ui-fx.css?v=3">
 <script src="./ui-fx.js?v=1"></script>
-<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');var _a=localStorage.getItem('trr_accent');if(_a&&_a!=='ocean')document.documentElement.setAttribute('data-accent',_a);</script>
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');</script>
 <style>
 /* ══ Base ══════════════════════════════════════════════════════════════════ */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -33,7 +32,7 @@
 }
 html, body { height: 100%; overflow: hidden; }
 body {
-  font-family: 'Prompt', 'Leelawadee UI', 'Tahoma', sans-serif;
+  font-family: inherit;
   font-size: 14px;
   color: var(--text);
   background: linear-gradient(140deg,var(--bg-from) 0%,var(--bg-mid) 50%,var(--bg-to) 100%);
@@ -122,7 +121,7 @@ body {
   border: none;
   border-left: 3px solid transparent;
   padding: 11px 16px;
-  font-family: 'Prompt', sans-serif;
+  font-family: inherit;
   font-size: 10pt;
   text-align: left;
   cursor: pointer;
@@ -272,7 +271,7 @@ body {
   padding: 8px 14px;
   font-size: 16pt; font-weight: 700;
   color: #fff;
-  font-family: 'Prompt', sans-serif;
+  font-family: inherit;
   width: 180px;
   text-align: right;
 }
@@ -336,7 +335,7 @@ tbody td.missing { background: rgba(59,130,246,.08); color: var(--accent-dark); 
   border-radius: 3px;
   padding: 2px 6px;
   font-size: 11pt; font-weight: 700;
-  font-family: 'Prompt', sans-serif;
+  font-family: inherit;
   text-align: center;
 }
 .dist-cell input:focus { outline: none; }
@@ -387,7 +386,7 @@ tbody td.missing { background: rgba(59,130,246,.08); color: var(--accent-dark); 
   border: 1.5px solid var(--glass-border-sm);
   border-radius: var(--r-sm);
   padding: 9px 18px;
-  font-family: 'Prompt', sans-serif;
+  font-family: inherit;
   font-size: 10pt;
   font-weight: 700;
   cursor: pointer;
@@ -504,7 +503,7 @@ tbody td.missing { background: rgba(59,130,246,.08); color: var(--accent-dark); 
   border-bottom: none;
   border-radius: var(--r-xs) var(--r-xs) 0 0;
   padding: 9px 20px;
-  font-family: 'Prompt', sans-serif;
+  font-family: inherit;
   font-size: 9pt; font-weight: 700;
   cursor: pointer;
   transition: var(--t);
@@ -522,7 +521,7 @@ input[type="text"], input[type="number"], select, textarea {
   padding: 7px 12px;
   background: var(--input-bg);
   color: var(--text);
-  font-family: 'Prompt', sans-serif;
+  font-family: inherit;
   font-size: 13px;
   width: 100%;
   transition: border-color var(--t), box-shadow var(--t);
@@ -540,7 +539,7 @@ input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--accent);
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 20px;
   border: none; border-radius: var(--r-sm);
-  font-family: 'Prompt', sans-serif;
+  font-family: inherit;
   font-size: 10pt; font-weight: 700;
   cursor: pointer;
   transition: var(--t-md);
@@ -810,9 +809,64 @@ html.in-iframe #main{flex:1!important;height:0!important;margin-left:0!important
 html.dark tbody td.green{color:#4ade80;}
 html.dark .dist-cell.has-val{color:#4ade80;}
 html.dark .stats-bar.warn{color:#fb923c;border-color:rgba(249,115,22,0.4);}
+
+/* ═══ TARARIN 999 flat theme (tokens from glass.css) ═══ */
+body{background:var(--canvas)}
+.page-bar{background:var(--surface);box-shadow:none;border-bottom:1px solid var(--line)}
+.card,.card-navy,.card-gold,.stat-card,.tab-content,.form-section,.result-card{border-radius:16px;box-shadow:none}
+.card-navy,.card-gold{border-top:1px solid var(--line)}
+.stat-card:hover{transform:none;box-shadow:none}
+#fuel-hero{background:var(--primary2);border:none;box-shadow:none;border-radius:16px}
+html.dark #fuel-hero{background:#22306B}
+#fuel-hero .hero-title{color:#FAB414}
+.step-label{background:var(--tint);color:var(--accent);border-radius:999px}
+.mode-btn{min-height:40px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+.mode-btn.active{background:var(--tint);color:var(--accent);border-color:var(--accent);box-shadow:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;border-radius:12px;box-shadow:none}
+.btn-sm{min-height:34px;border-radius:10px}
+.btn-navy,.btn-navy:hover:not(:disabled){background:var(--primary2);color:#fff;box-shadow:none;transform:none}
+.btn-green,.btn-green:hover:not(:disabled){background:var(--money);color:#fff}
+.btn-outline,.btn-gray{background:var(--surface);border:1px solid var(--line)}
+input[type="text"],input[type="number"],select,textarea{border-radius:10px}
+.tab-btn{min-height:40px}
+thead th{text-transform:none;letter-spacing:0}
+tbody td.green,.dist-cell.has-val,.dst-ok{color:var(--money)}
+.fuel-badge{background:#FAB414;color:#121826}
+
+/* ── Inside the portal frame ── */
+html.in-iframe .sb-toggle,html.in-iframe .sb-back,html.in-iframe .page-title{display:none!important}
+html.in-iframe #sidebar{flex-wrap:nowrap!important;background:var(--surface)!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important}
+html.in-iframe #nav{flex-wrap:nowrap!important;overflow-x:auto;padding:8px 24px 8px 10px!important;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+html.in-iframe #nav::-webkit-scrollbar{display:none}
+html.in-iframe .nav-btn,html.in-iframe .nav-btn:hover{flex-shrink:0;white-space:nowrap;min-height:40px;padding:0 14px!important;border:1px solid var(--line)!important;border-radius:12px!important;background:var(--surface)!important;color:var(--text2)!important;font-size:13px!important;font-weight:600}
+html.in-iframe .nav-btn.active{background:var(--tint)!important;color:var(--accent)!important;border-color:var(--accent)!important;font-weight:700!important}
+html.in-iframe .page-bar{height:auto;min-height:0;padding:0 12px;border:none;background:transparent}
+html.in-iframe .page-bar .fuel-badge{margin-top:10px}
+@media(pointer:fine) and (min-width:900px){
+  html.in-iframe #nav{flex-wrap:wrap!important;-webkit-mask-image:none;mask-image:none}
+  html.in-iframe .nav-btn,html.in-iframe .nav-btn:hover{min-height:34px}
+}
+@media(pointer:coarse){
+  .btn-sm,.mode-btn,.tab-btn{min-height:40px}
+  input[type="checkbox"]{width:20px;height:20px}
+  .check-row{min-height:40px}
+}
+@media(max-width:899px){.card,.card-gold,.card-navy{border-radius:14px}}
+#fuel-hero .btn-gold{background:#FAB414;color:#121826}
+@media(max-width:639px){
+  #fuel-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 12px;padding:16px}
+  #fuel-hero .hero-left{grid-column:1/-1}
+  #fuel-input{width:100%;min-width:0}
+  .stat-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .stat-card .stat-val{font-size:22pt}
+  .page-body{padding:12px 10px!important}
+  .form-grid{grid-template-columns:1fr;gap:6px}
+  .form-grid label{margin-top:6px}
+  .mode-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .mode-btn{min-width:0;font-size:13px;padding:6px 8px}
+}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add('in-iframe');</script>
-  <link rel="stylesheet" href="./glass-components.css?v=1">
 </head>
 <body>
 <script>(function(){var pw=localStorage.getItem('trr_pw_hash'),ses=localStorage.getItem('trr_session');if(pw&&ses===pw)return;try{sessionStorage.setItem('trr_redirect',location.href);}catch(e){}location.replace('./index.html');})();</script>
@@ -841,7 +895,7 @@ html.dark .stats-bar.warn{color:#fb923c;border-color:rgba(249,115,22,0.4);}
     <button class="nav-btn"        onclick="navigate(3)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/><line x1="8" y1="18" x2="12" y2="18"/></svg>&nbsp;&nbsp;คำนวณต้นทุน</button>
     <button class="nav-btn"        onclick="navigate(4)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>&nbsp;&nbsp;ตั้งค่า / Admin</button>
   </nav>
-  <div style="padding:10px 10px 0;">
+  <div class="sb-back" style="padding:10px 10px 0;">
     <a href="./index.html" style="display:flex;align-items:center;gap:8px;padding:9px 14px;background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.3);border-radius:8px;color:var(--gold);font-size:12px;font-weight:700;text-decoration:none;transition:background 0.15s;" onmouseover="this.style.background='rgba(245,166,35,0.2)'" onmouseout="this.style.background='rgba(245,166,35,0.1)'">
       ← กลับหน้าแรก
     </a>
@@ -1552,6 +1606,8 @@ function navigate(idx) {
   _currentPage = idx;
   document.querySelectorAll('.page').forEach((p,i) => p.classList.toggle('active', i === idx));
   document.querySelectorAll('.nav-btn').forEach((b,i) => b.classList.toggle('active', i === idx));
+  const _nb = document.querySelectorAll('.nav-btn')[idx], _nav = document.getElementById('nav');
+  if (_nb && _nav) _nav.scrollLeft += _nb.getBoundingClientRect().left - _nav.getBoundingClientRect().left - (_nav.clientWidth - _nb.offsetWidth) / 2;
   refreshPage(idx);
 }
 
