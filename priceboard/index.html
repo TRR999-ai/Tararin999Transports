@@ -5,11 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>กระดานราคา — ธรารินทร์ 999</title>
 <link rel="icon" type="image/png" href="../TRR999logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');var _a=localStorage.getItem('trr_accent');if(_a&&_a!=='ocean')document.documentElement.setAttribute('data-accent',_a);</script>
+<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');</script>
 <link rel="stylesheet" href="../glass.css?v=2">
 <link rel="stylesheet" href="../ui-fx.css?v=3">
 <script src="../ui-fx.js?v=1"></script>
@@ -22,7 +21,7 @@
   --blue:var(--accent);
 }
 html.dark{--white:var(--glass-bg-card);--border:var(--glass-border);}
-body{font-family:'Prompt','Leelawadee UI',Tahoma,sans-serif;font-size:14px;color:var(--text);background:linear-gradient(140deg,var(--bg-from) 0%,var(--bg-mid) 50%,var(--bg-to) 100%);background-attachment:fixed;min-height:100vh;animation:pgFade .22s ease;}
+body{font-size:14px;color:var(--text);background:linear-gradient(140deg,var(--bg-from) 0%,var(--bg-mid) 50%,var(--bg-to) 100%);background-attachment:fixed;min-height:100vh;animation:pgFade .22s ease;}
 @keyframes pgFade{from{opacity:0}to{opacity:1}}
 
 /* ── Topbar ── */
@@ -236,9 +235,104 @@ html.in-iframe #topbar,html.in-iframe #qnav{display:none!important}
 /* ── Dark mode overrides ── */
 html.dark #matrix-table td.markup-cell{background:rgba(124,58,237,0.18);color:#c4b5fd;}
 html.dark #matrix-table tbody tr:hover td.markup-cell{background:rgba(124,58,237,0.28);}
+
+/* ═══ TARARIN 999 flat theme (tokens from glass.css) ═══ */
+#matrix-table tbody .stk0,#matrix-table tbody .stk1,#new-board-table tbody .stk0,#new-board-table tbody .stk1{background:var(--surface)}
+#matrix-table tbody tr:hover .stk0,#matrix-table tbody tr:hover .stk1,#new-board-table tbody tr:hover .stk0,#new-board-table tbody tr:hover .stk1{background:var(--tint)}
+body{background:var(--canvas);animation:none}
+#topbar{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none;border-bottom:1px solid var(--line)}
+.btn{min-height:40px;border-radius:12px;justify-content:center}
+.btn-ghost,.btn-soft{background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.btn-ghost:hover,.btn-soft:hover{background:var(--tint);border-color:var(--accent)}
+.btn-gold,.btn-gold:hover{background:var(--primary2);color:#fff;transform:none}
+.btn-green,.btn-green:hover{background:var(--money)}
+.btn-blue,.btn-blue:hover{background:var(--primary3, var(--accent))}
+
+/* controls card */
+#controls{margin:12px 24px 0;background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--line);border-radius:16px;padding:12px 16px;gap:12px 24px}
+.ctrl-group{gap:10px}
+.ctrl-group label{font-size:13px;font-weight:600;color:var(--text2)}
+.ctrl-input{width:110px;min-height:40px;border:1px solid var(--input-border);border-radius:10px;padding:0 12px;font-size:16px;font-weight:700}
+.ctrl-input:focus{box-shadow:0 0 0 3px var(--tint)}
+.ctrl-unit{font-size:13px;color:var(--muted)}
+.ctrl-ref,.sel-hint{font-size:12px;color:var(--muted)}
+.fuel-badge{background:#FAB414;border:none;border-radius:999px;padding:4px 12px;color:#121826}
+
+/* tabs: segmented chips */
+#tabs{gap:6px;padding:12px 24px 10px}
+.tab-btn,.tab-btn:hover{min-height:40px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:var(--surface);backdrop-filter:none;color:var(--text2);font-weight:600;flex-shrink:0;white-space:nowrap}
+.tab-btn.active{background:var(--tint);color:var(--accent);border:1px solid var(--accent);font-weight:700}
+
+/* panels: one card per tab (toolbar on top, table below) */
+#matrix-wrap,#new-board-wrap,#cmp-wrap,#new-board-toolbar,#cmp-bar,#cmp-summary-bar{background:var(--surface);backdrop-filter:none;-webkit-backdrop-filter:none;border:1px solid var(--line)}
+#matrix-wrap{border-radius:16px}
+#new-board-toolbar,#cmp-bar{border-radius:16px 16px 0 0}
+#cmp-summary-bar{border-top:none;background:var(--canvas)}
+#new-board-wrap,#cmp-wrap{border-top:none;border-radius:0 0 16px 16px}
+#col-count{background:var(--tint);border:none;color:var(--accent)}
+#matrix-table th,#new-board-table thead th,#cmp-table thead th{background:var(--primary)}
+#matrix-table th.active-th,#new-board-table thead th.active-th{background:#FAB414;color:#121826}
+#matrix-table td,#new-board-table tbody td,#cmp-table tbody td{border-bottom-color:var(--line)}
+#matrix-table td.dest-cell{color:var(--text)}
+#matrix-table td.active-cell,#new-board-table tbody td.active-cell{background:#FEF6DC;color:#7A5200}
+#matrix-table tbody tr:hover td.active-cell,#new-board-table tbody tr:hover td.active-cell{background:#FCEBB6}
+#matrix-table th.markup-th{background:var(--money)}
+#matrix-table td.markup-cell{background:#E7F6EE;color:#0B6B3A}
+#matrix-table tbody tr:hover td.markup-cell{background:#D3EEDF}
+#cmp-table thead th.th-cust{background:var(--primary3, var(--primary2))}
+.cmp-input{min-height:36px;border:1px solid var(--input-border);border-radius:10px}
+.cmp-input:focus{box-shadow:0 0 0 3px var(--tint)}
+.stk1{box-shadow:1px 0 0 var(--line)}
+html.dark #matrix-table td.active-cell,html.dark #new-board-table tbody td.active-cell{background:rgba(250,180,20,.14);color:#FCD38D}
+html.dark #matrix-table tbody tr:hover td.active-cell,html.dark #new-board-table tbody tr:hover td.active-cell{background:rgba(250,180,20,.22)}
+html.dark #matrix-table td.markup-cell{background:rgba(46,204,113,.14);color:#6EE7A8}
+html.dark #matrix-table tbody tr:hover td.markup-cell{background:rgba(46,204,113,.22)}
+
+/* phones */
+@media(max-width:899px){
+  #controls{margin:10px 10px 0;padding:12px}
+  #tabs{padding:10px 24px 10px 10px;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
+  #tabs::-webkit-scrollbar{display:none}
+  .tab-btn,.tab-btn:hover{padding:0 14px;font-size:13px}
+  #content{padding:0 10px 30px}
+}
+@media(max-width:639px){
+  .ctrl-group label{font-size:12px}
+  .ctrl-input{width:96px;font-size:16px;padding:0 10px}
+  .sel-hint{display:none}
+}
+@media(max-width:480px){
+  #controls{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:12px 10px}
+  .ctrl-group{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 6px}
+  .ctrl-group label{grid-column:1/-1;font-size:12px}
+  .ctrl-input{width:100%;min-height:44px;padding:0 10px}
+  .ctrl-group .fuel-badge{grid-column:1/-1;justify-self:start}
+  .ctrl-group:first-child{grid-template-rows:auto auto auto}
+  #controls>div[style*="flex:1"]{display:none}
+  .ctrl-ref{grid-column:1/-1}
+  .tab-btn,.tab-btn:hover{min-height:40px;padding:0 14px;font-size:13px}
+  #new-board-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px}
+  #new-board-toolbar .sel-label{grid-column:1}
+  #new-board-toolbar #col-count{grid-column:2;justify-self:end;align-self:center}
+  #new-board-toolbar>div[style*="flex:1"]{display:none}
+  #cmp-bar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px}
+  #cmp-bar>#cmp-ref-label{grid-column:1/-1}
+  #cmp-bar>div[style*="flex:1"]{display:none}
+  #new-board-toolbar .btn,#cmp-bar .btn{min-height:40px;padding:0 8px;font-size:13px}
+  .cmp-input{min-height:40px}
+  /* fit the customer-price input on screen: drop the fixed column widths */
+  #cmp-table thead th{min-width:0!important;width:auto!important;padding:8px 6px;font-size:11px;white-space:normal}
+  #cmp-table tbody td{padding:6px;font-size:12px}
+  #cmp-table thead th:first-child,#cmp-table tbody td:first-child{width:24px!important;padding-left:8px}
+  #cmp-table .cmp-input{width:92px!important}
+}
+@media(pointer:coarse){
+  .sel-label input[type=checkbox]{width:20px;height:20px}
+  .sel-label{min-height:40px}
+  .col-chk{width:18px;height:18px}
+}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add('in-iframe');</script>
-  <link rel="stylesheet" href="../glass-components.css?v=1">
 </head>
 <body>
 <script>(function(){var pw=localStorage.getItem('trr_pw_hash'),ses=localStorage.getItem('trr_session');if(pw&&ses===pw)return;try{sessionStorage.setItem('trr_redirect',location.href);}catch(e){}location.replace('../index.html');})();</script>
@@ -261,20 +355,20 @@ html.dark #matrix-table tbody tr:hover td.markup-cell{background:rgba(124,58,237
 <!-- Controls -->
 <div id="controls" class="no-print">
   <div class="ctrl-group">
-    <label>ราคาน้ำมันวันนี้:</label>
+    <label for="fuel-price">ราคาน้ำมันวันนี้</label>
     <input id="fuel-price" class="ctrl-input" type="number" value="29.50"
            min="15.01" max="58.99" step="0.01" oninput="onUpdate()">
-    <span style="font-size:13px;color:var(--muted)">บาท/ลิตร</span>
+    <span class="ctrl-unit">บาท/ลิตร</span>
     <span class="fuel-badge" id="fuel-col-label">—</span>
   </div>
   <div class="ctrl-group">
-    <label>ปรับราคาเพิ่ม:</label>
+    <label for="markup-pct">ปรับราคาเพิ่ม</label>
     <input id="markup-pct" class="ctrl-input" type="number" value="0"
            min="-50" max="300" step="0.5" oninput="onUpdate()">
-    <span style="font-size:13px;color:var(--muted)">%</span>
+    <span class="ctrl-unit">%</span>
   </div>
   <div style="flex:1"></div>
-  <span style="font-size:12px;color:var(--muted)">อ้างอิงข้อมูล: <span id="data-date"></span></span>
+  <span class="ctrl-ref">อ้างอิงข้อมูล: <span id="data-date"></span></span>
 </div>
 
 <!-- Tabs -->
@@ -305,7 +399,7 @@ html.dark #matrix-table tbody tr:hover td.markup-cell{background:rgba(124,58,237
       เลือกทุกคอลัมน์
     </label>
     <span id="col-count">เลือก 44/44 คอลัมน์</span>
-    <span style="font-size:12px;color:var(--muted)">· คลิก checkbox บนหัวคอลัมน์เพื่อเลือก/ซ่อน</span>
+    <span class="sel-hint">แตะ checkbox บนหัวคอลัมน์เพื่อเลือกหรือซ่อน</span>
     <div style="flex:1"></div>
     <button class="btn btn-green" onclick="exportExcel()">บันทึก Excel</button>
     <button class="btn btn-blue"  onclick="exportPDF()">บันทึก PDF</button>
@@ -445,6 +539,9 @@ const TAB_IDS = ['matrix', 'new-board', 'compare'];
 function switchTab(name) {
   document.querySelectorAll('.tab-btn').forEach((b, i) =>
     b.classList.toggle('active', TAB_IDS[i] === name));
+  // keep the active tab visible in its swipe row (no scrollIntoView: that also scrolls the portal)
+  const _tb = document.querySelector('.tab-btn.active'), _tabs = document.getElementById('tabs');
+  if (_tb && _tabs) _tabs.scrollLeft += _tb.getBoundingClientRect().left - _tabs.getBoundingClientRect().left - (_tabs.clientWidth - _tb.offsetWidth) / 2;
   document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
   document.getElementById(`tab-${name}`).classList.add('active');
   if (name === 'new-board') renderNewBoard();
