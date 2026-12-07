@@ -1001,6 +1001,8 @@ function parseDate(v){
 function gv(row,i){if(i==null||i<0||!row.c||row.c.length<=i||!row.c[i])return null;return row.c[i].v!=null?row.c[i].v:null;}
 function gs(row,i){var v=gv(row,i);return v!=null?String(v).trim():'';}
 function gn(row,i){return parseFloat(gv(row,i))||0;}
+// 23505000 -> '23.5M', 845000 -> '845K'
+function fmtShort(v){var a=Math.abs(v);if(a>=999500){var m=(v/1e6).toFixed(a>=1e8?0:1);return (m.slice(-2)==='.0'?m.slice(0,-2):m)+'M';}if(a>=1e3)return (v/1e3).toFixed(0)+'K';return Math.round(v).toString();}
 function fmtDate(d){if(!d)return '—';return d.toLocaleDateString('th-TH',{day:'2-digit',month:'2-digit',year:'2-digit'});}
 function fmtDateShort(d){if(!d)return'—';return d.toLocaleDateString('th-TH',{day:'numeric',month:'short'});}
 function tripMonth(t){return t.date.getFullYear()+'-'+pad2(t.date.getMonth()+1);}
@@ -1668,8 +1670,8 @@ function renderKPI(){
   document.getElementById('kpi-sub').textContent=(selectedMonth?monthLabel(selectedMonth):'ทั้งหมด')+' — '+trips.length.toLocaleString()+' records';
   document.getElementById('kpi-cards').innerHTML=[
     kc('','Trip ทั้งหมด',trips.length.toLocaleString(),'ทุก sheet'),
-    kc('gold','ค่าน้ำมันรวม',(totCost/1000).toFixed(0)+'K','บาท'),
-    kc('','รวม km',(totKm/1000).toFixed(0)+'K','กิโลเมตร'),
+    kc('gold','ค่าน้ำมันรวม',fmtShort(totCost),'บาท'),
+    kc('','รวม km',fmtShort(totKm),'กิโลเมตร'),
     kc('green','รถ Active',nPlates,'ทะเบียน'),
     kc('','คนขับ',nDrivers,'คน'),
     kc('','เฉลี่ย',avg,'บาท/km')
@@ -1704,7 +1706,7 @@ function renderCharts(fuel,bp,bd){
   allTrips.filter(function(t){return t.type==='fuel';}).forEach(function(t){var k=tripMonth(t);mMap[k]=(mMap[k]||0)+t.total;});
   var months=Object.keys(mMap).sort();
   destroyChart('monthly');
-  charts.monthly=new Chart(document.getElementById('ch-monthly'),{type:'bar',data:{labels:months.map(monthLabel),datasets:[{label:'บาท',data:months.map(function(m){return mMap[m];}),backgroundColor:months.map(function(m){return m===selectedMonth?'#FAB414':(document.documentElement.classList.contains('dark')?'#6F86E0':'#283C90');}),borderRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:function(v){return (v/1000).toFixed(0)+'K';}}}}}});
+  charts.monthly=new Chart(document.getElementById('ch-monthly'),{type:'bar',data:{labels:months.map(monthLabel),datasets:[{label:'บาท',data:months.map(function(m){return mMap[m];}),backgroundColor:months.map(function(m){return m===selectedMonth?'#FAB414':(document.documentElement.classList.contains('dark')?'#6F86E0':'#283C90');}),borderRadius:4}]},options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{ticks:{callback:function(v){return fmtShort(v);}}}}}});
   var rMap={};getTrips().forEach(function(t){var r=(t.route||'อื่นๆ').trim()||'อื่นๆ';rMap[r]=(rMap[r]||0)+1;});
   var topR=Object.entries(rMap).sort(function(a,b){return b[1]-a[1];}).slice(0,8);
   var pal=['#1B2770','#FAB414','#2233A0','#16a34a','#dc2626','#7f8c8d','#2980b9','#8e44ad'];
@@ -1712,7 +1714,7 @@ function renderCharts(fuel,bp,bd){
   charts.route=new Chart(document.getElementById('ch-route'),{type:'doughnut',data:{labels:topR.map(function(x){return x[0];}),datasets:[{data:topR.map(function(x){return x[1];}),backgroundColor:pal}]},options:{responsive:true,plugins:{legend:{position:'right',labels:{font:{size:10},boxWidth:12}}}}});
   var topPlates=Object.values(bp).filter(function(p){return p.total>0;}).sort(function(a,b){return b.total-a.total;}).slice(0,10);
   destroyChart('topPlate');
-  charts.topPlate=new Chart(document.getElementById('ch-top-plate'),{type:'bar',data:{labels:topPlates.map(function(p){return p.plate;}),datasets:[{data:topPlates.map(function(p){return p.total;}),backgroundColor:'#FAB414',borderRadius:3}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:function(v){return (v/1000).toFixed(0)+'K';}}}}}});
+  charts.topPlate=new Chart(document.getElementById('ch-top-plate'),{type:'bar',data:{labels:topPlates.map(function(p){return p.plate;}),datasets:[{data:topPlates.map(function(p){return p.total;}),backgroundColor:'#FAB414',borderRadius:3}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{callback:function(v){return fmtShort(v);}}}}}});
   var topDrv=Object.values(bd).filter(function(d){return d.km>0;}).sort(function(a,b){return b.km-a.km;}).slice(0,10);
   destroyChart('topDriver');
   charts.topDriver=new Chart(document.getElementById('ch-top-driver'),{type:'bar',data:{labels:topDrv.map(function(d){return d.driver.split(' ')[0];}),datasets:[{data:topDrv.map(function(d){return d.km;}),backgroundColor:(document.documentElement.classList.contains('dark')?'#6F86E0':'#283C90'),borderRadius:3}]},options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}}}});
@@ -2222,8 +2224,8 @@ function renderMonthCompare(){
   }
   var defs=[
     {lbl:'เที่ยวทั้งหมด',c:cur.trips,p:prev?prev.trips:null,fmt:function(v){return v.toLocaleString();},cls:''},
-    {lbl:'ค่าน้ำมัน',c:cur.cost,p:prev?prev.cost:null,fmt:function(v){return'฿'+(v/1000).toFixed(0)+'K';},cls:'gold'},
-    {lbl:'รวม km',c:cur.km,p:prev?prev.km:null,fmt:function(v){return(v/1000).toFixed(0)+'K km';},cls:''},
+    {lbl:'ค่าน้ำมัน',c:cur.cost,p:prev?prev.cost:null,fmt:function(v){return'฿'+fmtShort(v);},cls:'gold'},
+    {lbl:'รวม km',c:cur.km,p:prev?prev.km:null,fmt:function(v){return fmtShort(v)+' km';},cls:''},
     {lbl:'รถ active',c:cur.plates,p:prev?prev.plates:null,fmt:function(v){return v+' คัน';},cls:'green'}
   ];
   var el=document.getElementById('month-compare-cards');
@@ -2260,7 +2262,7 @@ function renderTopRoutes(){
         labels:top.map(function(r){return r.route.length>20?r.route.slice(0,20)+'…':r.route;}),
         datasets:[{data:top.map(function(r){return r.cost;}),backgroundColor:'#F5A623',borderRadius:3}]
       },
-      options:{maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{callback:function(v){return(v/1000).toFixed(0)+'K';}}}}}
+      options:{maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{callback:function(v){return fmtShort(v);}}}}}
     });
   }
   var tbl=document.getElementById('top-routes-tbl');
@@ -2319,7 +2321,7 @@ function renderPlateTrend(){
         ]
       },
       options:{responsive:true,plugins:{legend:{position:'top'}},scales:{
-        y1:{type:'linear',position:'left',ticks:{callback:function(v){return(v/1000).toFixed(0)+'K';}}},
+        y1:{type:'linear',position:'left',ticks:{callback:function(v){return fmtShort(v);}}},
         y2:{type:'linear',position:'right',grid:{drawOnChartArea:false},ticks:{callback:function(v){return v.toFixed(1);}}}
       }}
     });
