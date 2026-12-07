@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>บันทึกการใช้งาน — TARARIN 999</title>
 <link rel="icon" type="image/png" href="../TRR999logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');var _a=localStorage.getItem('trr_accent');if(_a&&_a!=='ocean')document.documentElement.setAttribute('data-accent',_a);</script>
+<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');</script>
 <script>if(window.self!==window.top)document.documentElement.classList.add('in-iframe');</script>
 <link rel="stylesheet" href="../glass.css?v=2">
 <link rel="stylesheet" href="../ui-fx.css?v=3">
@@ -15,7 +14,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
-body{font-family:'Prompt','Leelawadee UI',Tahoma,sans-serif;font-size:14px;color:var(--text);min-height:100vh;-webkit-text-size-adjust:100%;animation:pgFade .22s ease;background:linear-gradient(140deg,var(--bg-from) 0%,var(--bg-mid) 50%,var(--bg-to) 100%);background-attachment:fixed;}
+body{font-size:14px;color:var(--text);min-height:100vh;-webkit-text-size-adjust:100%;animation:pgFade .22s ease;background:linear-gradient(140deg,var(--bg-from) 0%,var(--bg-mid) 50%,var(--bg-to) 100%);background-attachment:fixed;}
 .wrap{max-width:1100px;margin:0 auto;padding:20px 16px 60px;}
 .head{display:flex;align-items:center;gap:12px;margin-bottom:18px;flex-wrap:wrap;}
 .head h1{font-size:20px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:9px;}
@@ -56,6 +55,43 @@ html.dark .mod.attendance{background:rgba(139,92,246,0.22);color:#c4b5fd;}
   th:nth-child(4),td:nth-child(4){white-space:normal;}
 }
 @media(min-width:641px){.t-detail{display:none;}}
+
+/* ═══ TARARIN 999 flat theme (tokens from glass.css) ═══ */
+body{background:var(--canvas);animation:none}
+.head .ico{background:var(--primary2);border-radius:10px}
+.filters select,.filters input{min-height:40px;border-radius:10px}
+.filters input:focus,.filters select:focus{border-color:var(--input-focus);box-shadow:0 0 0 3px var(--tint)}
+.btn{min-height:40px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+.btn:hover{background:var(--tint);border-color:var(--accent)}
+.btn.primary,.btn.primary:hover{background:var(--primary2);color:#fff;border-color:transparent}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;backdrop-filter:none;-webkit-backdrop-filter:none}
+th{text-transform:none;letter-spacing:0;font-size:12px;border-bottom-color:var(--line);background:var(--canvas)}
+td{border-bottom-color:var(--line)}
+tbody tr:hover td{background:var(--tint)}
+.mod.portal{background:var(--tint);color:var(--accent)}
+.mod.transport{background:#FEF6DC;color:#8A5A00}
+html.dark .mod.transport{background:rgba(250,180,20,.16);color:#FCD38D}
+
+@media(max-width:640px){
+  html.in-iframe .head{display:none}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .filters input{min-width:0;width:100%}
+  .filters #f-search{grid-column:1/-1;grid-row:1}
+  .filters #f-date{grid-column:1/-1}
+  .filters select,.filters input{font-size:16px}
+  /* rows as a feed: who + time, then action + module, then detail */
+  thead{display:none}
+  table,tbody{display:block}
+  tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover td{background:none}
+  td{display:block;padding:0;border:none}
+  td:nth-child(2){grid-column:1;grid-row:1;font-size:14px}
+  td:nth-child(1){grid-column:2;grid-row:1;text-align:right}
+  td:nth-child(4){grid-column:1;grid-row:2}
+  td:nth-child(3){grid-column:2;grid-row:2;text-align:right}
+  td[colspan]{grid-column:1/-1;grid-row:auto}
+}
 </style>
 </head>
 <body>
@@ -79,7 +115,7 @@ html.dark .mod.attendance{background:rgba(139,92,246,0.22);color:#c4b5fd;}
       <input id="f-date" type="date" title="กรองตามวันที่">
       <input id="f-search" type="text" placeholder="ค้นหารายละเอียด...">
       <button class="btn" onclick="clearFilters()">ล้าง</button>
-      <button class="btn primary" onclick="reload()">⟳ โหลดใหม่</button>
+      <button class="btn primary" onclick="reload()">โหลดใหม่</button>
     </div>
     <div class="count" id="count"></div>
     <div class="card">
