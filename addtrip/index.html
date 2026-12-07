@@ -57,6 +57,8 @@ html.in-iframe .head{display:none}
 .job:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .job.wait{border-style:dashed;border-color:#E0A526}
 .job.flash{box-shadow:0 0 0 3px var(--tint);border-color:var(--accent)}
+.job.pending{opacity:.62;cursor:progress;border-style:dashed}
+.job.pending .row-no{color:var(--accent);font-weight:600}
 .job .top{display:flex;align-items:flex-start;gap:10px}
 .job .jn{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.35;word-break:break-word}
 .job .km{flex-shrink:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
@@ -380,12 +382,13 @@ function loadDay(){
   $('reload').classList.add('spin');
   if(!day||day.date!==iso){
     day=dayCached(iso);
-    if(day)renderDay();
+    if(day){applyPend(day);renderDay();}
     else{$('list').innerHTML='<div class="empty">กำลังโหลด...</div>';$('day-sub').textContent='';$('filters').hidden=true;}
   }
   return api({action:'tripDay',date:iso}).then(function(r){
     if(seq!==daySeq)return;
-    day=r;dayStore(r);showMsg('page-msg','','');renderDay();
+    dayStore(r);day=r;applyPend(day);if(!keepMsg)showMsg('page-msg','','');renderDay();
+    prefetchAround(iso);
   }).catch(function(e){
     if(seq!==daySeq)return;
     if(day&&day.date===iso){showMsg('page-msg','err','แสดงข้อมูลที่จำไว้ อัปเดตไม่ได้: '+errText(e));return;}
@@ -395,6 +398,66 @@ function loadDay(){
   }).then(function(){if(seq===daySeq)$('reload').classList.remove('spin');});
 }
 $('reload').addEventListener('click',function(){loadMeta(true);loadDay();});
+
+// Yesterday and tomorrow are fetched in the background after the day itself,
+// so switching days shows them at once. Once per day per page open.
+var PREFETCH_AGE=5*60*1000, prefetched={};
+function isoAdd(iso,n){var d=dateOf(iso);d.setDate(d.getDate()+n);return isoOf(d);}
+function prefetchAround(iso){
+  if(prefetched[iso]||!navigator.onLine)return;prefetched[iso]=1;
+  [isoAdd(iso,-1),isoAdd(iso,1)].reduce(function(p,d){
+    return p.then(function(){
+      try{var c=JSON.parse(localStorage.getItem(DAY_KEY+d)||'null');if(c&&Date.now()-c.ts<PREFETCH_AGE)return;}catch(e){}
+      return api({action:'tripDay',date:d}).then(function(r){if(r&&r.date===d)dayStore(r);}).catch(function(){});
+    });
+  },Promise.resolve());
+}
+
+// ── saving without waiting ──
+// A change shows on the card at once (marked "กำลังบันทึก..." and not
+// clickable) while the sheet is written in the background. Each pending
+// change is re-applied on top of every fresh copy of that day until it is
+// done; then the day is reloaded from the sheet. If it fails, a message says
+// so and the sheet's real state comes back with the reload.
+var pend=[], pendSeq=0, keepMsg=false;   // keepMsg: a failed save's message stays until the next action
+function findRow(rows,spec,row,ex){
+  var jf=roleField(spec,'job'),nf=roleField(spec,'name');
+  var same=function(r){return !r.tmp&&norm(r.v[jf.k])===norm(ex.job)&&norm(nf?r.v[nf.k]:'')===norm(ex.name);};
+  var hit=rows.filter(function(r){return r.row===row&&same(r);})[0];
+  if(hit)return hit;
+  var all=rows.filter(same);return all.length===1?all[0]:null;
+}
+function setVals(spec,r,values){
+  Object.keys(values).forEach(function(k){var v=values[k];if(v===''||v==null)delete r.v[k];else r.v[k]=v;});
+  var kf=roleField(spec,'km'),nf=roleField(spec,'note');
+  if(kf&&typeof r.v[kf.k]==='number')r.kmTotal=r.v[kf.k]+noteKm(nf?r.v[nf.k]:'');else delete r.kmTotal;
+  r.pending=true;
+}
+function applyPend(d){
+  if(!d||!d.tabs)return;
+  pend.forEach(function(op){
+    if(op.date!==d.date)return;
+    var t=d.tabs[op.kind];if(!t||!t.spec||!t.rows)return;
+    op.apply(t);
+  });
+}
+function runOp(op,body,onOk,failWhat){
+  op.id=++pendSeq;pend.push(op);
+  if(day&&day.date===op.date){applyPend(day);renderDay();}
+  return api(body).then(function(r){
+    pend=pend.filter(function(x){return x!==op;});
+    onOk(r);
+  }).catch(function(err){
+    pend=pend.filter(function(x){return x!==op;});
+    var t=failWhat+' ไม่สำเร็จ: '+errText(err);
+    if(err&&err.server&&!err.api)t+=' (Apps Script ที่ตอบยังเป็นตัวเก่า)';
+    keepMsg=true;showMsg('page-msg','err',t);toast(t);
+  }).then(function(){
+    try{localStorage.removeItem(DAY_KEY+op.date);}catch(e){}
+    if(op.date===curIso())loadDay();
+  });
+}
+window.addEventListener('beforeunload',function(e){if(pend.length){e.preventDefault();e.returnValue='';}});
 
 function renderDay(){
   if(!day)return;
@@ -423,25 +486,26 @@ function renderDay(){
   if(!rows.length){$('list').innerHTML='<div class="empty">ยังไม่มีงานของวันนี้<br>กด “เพิ่มงาน” หรือ “หลายงาน” ด้านล่าง</div>';return;}
   $('list').innerHTML=shown.map(function(r){
     var name=String(rowVal(spec,r,'name')).trim(),job=rowVal(spec,r,'job'),km=rowVal(spec,r,'km'),note=rowVal(spec,r,'note');
-    var plate=rowVal(spec,r,'plate')||rowCalc(spec,r,'ทะเบียน');
+    var drv=r.pending&&name?findDriver(name):null;
+    var plate=rowVal(spec,r,'plate')||(r.pending?(drv&&drv.plate||''):rowCalc(spec,r,'ทะเบียน'));
     var total=r.kmTotal!=null?r.kmTotal:km;
     var kmHtml=km===''?'<span class="badge miss">ไม่มีระยะ</span>':fmtNum(total)+' กม.'+(total!==km?'<small>'+fmtNum(km)+(total>km?' + ':' − ')+fmtNum(Math.abs(total-km))+'</small>':'');
     var bits=[];
-    var line=rowCalc(spec,r,'สายงาน');if(line)bits.push(esc(line));
-    var cost=name?rowCalc(spec,r,'ค่าน้ำมัน'):'';if(cost&&!/^[0.,\s฿-]*$/.test(cost))bits.push('น้ำมัน <b>'+esc(cost)+'</b>');
+    var line=r.pending?'':rowCalc(spec,r,'สายงาน');if(line)bits.push(esc(line));
+    var cost=name&&!r.pending?rowCalc(spec,r,'ค่าน้ำมัน'):'';if(cost&&!/^[0.,\s฿-]*$/.test(cost))bits.push('น้ำมัน <b>'+esc(cost)+'</b>');
     var st=timeOf(rowVal(spec,r,'start')),en=timeOf(rowVal(spec,r,'end'));
     if(st||en)bits.push((st||'–')+' → '+(en||'–'));
     if(note)bits.push('หมายเหตุ <b>'+esc(note)+'</b>');
     var status=rowVal(spec,r,'status');if(status)bits.push(esc(status));
-    return '<button type="button" class="job'+(name?'':' wait')+(flashRows.indexOf(r.row)>=0?' flash':'')+'" data-row="'+r.row+'">'+
+    return '<button type="button" class="job'+(name?'':' wait')+(r.pending?' pending':'')+(!r.pending&&flashRows.indexOf(r.row)>=0?' flash':'')+'" data-row="'+(r.pending?'':r.row)+'"'+(r.pending?' aria-disabled="true"':'')+'>'+
       '<div class="top"><div class="jn">'+esc(job||'(ไม่มีชื่องาน)')+'</div><div class="km">'+kmHtml+'</div></div>'+
       '<div class="who">'+(name?'<span class="dn">'+esc(name)+'</span>'+(plate?'<span class="plate">'+esc(plate)+'</span>':''):'<span class="badge wait">รอคนขับ</span>')+'</div>'+
       (bits.length?'<div class="meta">'+bits.map(function(b){return '<span>'+b+'</span>';}).join('')+'</div>':'')+
-      '<span class="row-no">แถว '+r.row+'</span></button>';
+      '<span class="row-no">'+(r.pending?'กำลังบันทึก...':'แถว '+r.row)+'</span></button>';
   }).join('');
 }
 $('list').addEventListener('click',function(e){
-  var b=e.target.closest('.job');if(!b)return;
+  var b=e.target.closest('.job');if(!b||!b.dataset.row)return;
   var t=tab(),r=t&&t.rows.filter(function(x){return x.row===+b.dataset.row;})[0];
   if(r)openEditor('edit',r);
 });
@@ -471,6 +535,7 @@ function fieldHtml(f,val){
   return '<div class="f">'+lbl+inp+(f.role==='km'?'<div class="hint" id="hint-km"></div>':'')+'</div>';
 }
 function openEditor(mode,r){
+  if(keepMsg){keepMsg=false;showMsg('page-msg','','');}
   var t=tab();if(!t||t.missing)return;
   var spec=t.spec;
   ed={mode:mode,spec:spec,row:r||null,tab:t.tab,date:curIso(),kind:kind};
@@ -589,21 +654,32 @@ $('ed').addEventListener('submit',function(e){
   var jobF=roleField(ctx.spec,'job'),nameF=roleField(ctx.spec,'name');
   if(ctx.mode==='edit'&&!keys.length){closeSheets();return;}
   if(ctx.mode==='add'&&!c.values[jobF.k]){showMsg('ed-msg','err','ใส่ชื่องาน');var j=edField('job');if(j)j.focus();return;}
-  saving=true;$('ed-save').disabled=true;$('ed-save').textContent='กำลังบันทึก...';
-  var body;
-  if(ctx.mode==='add')body={action:'tripAdd',reqId:newReq(),trips:[{date:ctx.date,kind:ctx.kind,values:c.values}]};
-  else body={action:'tripUpdate',reqId:newReq(),date:ctx.date,kind:ctx.kind,row:ctx.row.row,
-    expect:{job:ctx.row.v[jobF.k]||'',name:nameF?(ctx.row.v[nameF.k]||''):''},values:c.values};
-  api(body).then(function(r){
+  var body,op={date:ctx.date,kind:ctx.kind};
+  var job=c.values[jobF.k]||ctx.row&&ctx.row.v[jobF.k]||'';
+  var who=nameF&&c.values[nameF.k]!==undefined?(c.values[nameF.k]||'เอาคนขับออก'):'';
+  if(ctx.mode==='add'){
+    body={action:'tripAdd',reqId:newReq(),trips:[{date:ctx.date,kind:ctx.kind,values:c.values}]};
+    op.apply=function(t){
+      if(t.rows.some(function(r){return r.tmp===op.id;}))return;
+      // with a driver it may fill a waiting row of the same job: show it there
+      var nm=nameF?c.values[nameF.k]:'';
+      var w=nm&&t.rows.filter(function(r){return !r.tmp&&!r.pending&&!(nameF&&r.v[nameF.k])&&norm(r.v[jobF.k])===norm(c.values[jobF.k]);})[0];
+      if(w){var vv={};Object.keys(c.values).forEach(function(k){if(k!==jobF.k)vv[k]=c.values[k];});setVals(t.spec,w,vv);return;}
+      var r={row:0,tmp:op.id,v:{},d:{}};setVals(t.spec,r,c.values);t.rows.push(r);
+    };
+  }else{
+    var ex={job:ctx.row.v[jobF.k]||'',name:nameF?(ctx.row.v[nameF.k]||''):''},rowNo=ctx.row.row;
+    body={action:'tripUpdate',reqId:newReq(),date:ctx.date,kind:ctx.kind,row:rowNo,expect:ex,values:c.values};
+    op.apply=function(t){var r=findRow(t.rows,t.spec,rowNo,ex);if(r)setVals(t.spec,r,c.values);};
+  }
+  closeSheets();
+  runOp(op,body,function(r){
     var row=ctx.mode==='add'?r.results[0].row:r.row;
-    var job=c.values[jobF.k]||ctx.row&&ctx.row.v[jobF.k]||'';
-    var who=nameF&&c.values[nameF.k]!==undefined?(c.values[nameF.k]||'เอาคนขับออก'):'';
     var assigned=ctx.mode==='add'&&r.results[0].mode==='assign';
     toast(ctx.mode==='add'?(assigned?'ใส่คนขับในงานที่ลงไว้แล้ว':'เพิ่มงานแล้ว')+' · แถว '+row:'บันทึกแล้ว · แถว '+row);
     try{TRRAudit.log('addtrip',ctx.mode==='add'?'add_trip':'edit_trip',job+(who?' · '+who:'')+' → '+ctx.tab+' แถว '+row+(ctx.mode==='edit'?' ('+keys.join(', ')+')':''));}catch(err){}
-    flashRows=[row];closeSheets();loadDay();
-  }).catch(function(err){showMsg('ed-msg','err',errText(err));})
-  .then(function(){saving=false;$('ed-save').disabled=false;$('ed-save').textContent=ctx.mode==='add'?'บันทึกลงชีต':'บันทึกการแก้';});
+    flashRows=[row];
+  },(ctx.mode==='add'?'เพิ่มงาน':'บันทึก')+' "'+String(job).trim()+'"');
 });
 // ── delete one job (only the trip columns move up; the money panel stays) ──
 function delAsk(on){
@@ -621,14 +697,16 @@ $('del-go').addEventListener('click',function(){
   if(saving||!ed||ed.mode!=='edit')return;
   var ctx=ed,jobF=roleField(ctx.spec,'job'),nameF=roleField(ctx.spec,'name');
   var job=ctx.row.v[jobF.k]||'',name=nameF?(ctx.row.v[nameF.k]||''):'';
-  saving=true;$('del-go').disabled=true;$('del-no').disabled=true;$('del-go').textContent='กำลังลบ...';
-  api({action:'tripDelete',reqId:newReq(),date:ctx.date,kind:ctx.kind,row:ctx.row.row,expect:{job:job,name:name}})
-  .then(function(r){
+  var ex={job:job,name:name},rowNo=ctx.row.row;
+  var op={date:ctx.date,kind:ctx.kind,apply:function(t){
+    var r=findRow(t.rows,t.spec,rowNo,ex);if(r)t.rows.splice(t.rows.indexOf(r),1);
+  }};
+  closeSheets();
+  runOp(op,{action:'tripDelete',reqId:newReq(),date:ctx.date,kind:ctx.kind,row:rowNo,expect:ex},function(r){
     toast('ลบงานแล้ว · '+String(job).trim());
     try{TRRAudit.log('addtrip','delete_trip',job+(name?' · '+name:'')+' ← '+r.tab+' แถว '+r.row);}catch(err){}
-    flashRows=[];closeSheets();loadDay();
-  }).catch(function(err){var t=errText(err);if(err&&err.server&&!err.api)t+=' (Apps Script ที่ตอบยังเป็นตัวเก่า: วาง trip_api.gs ใหม่แล้ว deploy เวอร์ชันใหม่ของ trip api)';delAsk(false);showMsg('ed-msg','err','ลบไม่ได้: '+t);toast('ลบไม่ได้: '+t);})
-  .then(function(){saving=false;$('del-go').disabled=false;$('del-no').disabled=false;$('del-go').textContent='ลบงานนี้';});
+    flashRows=[];
+  },'ลบ "'+String(job).trim()+'"');
 });
 $('more-toggle').addEventListener('click',function(){$('more-box').classList.toggle('show');});
 
@@ -652,15 +730,17 @@ $('bt').addEventListener('submit',function(e){
   if(lines.length>40){showMsg('bt-msg','err','ได้ครั้งละไม่เกิน 40 งาน');return;}
   var jobK=roleField(t.spec,'job').k,kmF=roleField(t.spec,'km'),iso=curIso(),k=kind,tabName=t.tab;
   var trips=lines.map(function(l){var v={};v[jobK]=l.job;if(kmF&&l.km!=null)v[kmF.k]=l.km;return{date:iso,kind:k,values:v};});
-  saving=true;$('bt-save').disabled=true;$('bt-save').textContent='กำลังเพิ่ม...';
-  api({action:'tripAdd',reqId:newReq(),trips:trips}).then(function(r){
+  var op={date:iso,kind:k,apply:function(t){
+    if(t.rows.some(function(r){return r.tmp===op.id;}))return;
+    trips.forEach(function(x){var r={row:0,tmp:op.id,v:{},d:{}};setVals(t.spec,r,x.values);t.rows.push(r);});
+  }};
+  $('bt-text').value='';$('bt-count').textContent='';
+  closeSheets();
+  runOp(op,{action:'tripAdd',reqId:newReq(),trips:trips},function(r){
     flashRows=r.results.map(function(x){return x.row;});
     toast('เพิ่ม '+r.results.length+' งานแล้ว · แตะการ์ดเพื่อใส่คนขับ');
     try{TRRAudit.log('addtrip','add_trip',r.results.length+' งาน (รอคนขับ) → '+tabName+' '+iso);}catch(err){}
-    $('bt-text').value='';$('bt-count').textContent='';
-    closeSheets();loadDay();
-  }).catch(function(err){showMsg('bt-msg','err',errText(err));})
-  .then(function(){saving=false;$('bt-save').disabled=false;$('bt-save').textContent='เพิ่มงาน';});
+  },'เพิ่ม '+trips.length+' งาน');
 });
 
 // ── sheets ──
