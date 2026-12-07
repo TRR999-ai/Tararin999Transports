@@ -349,8 +349,12 @@ document.querySelectorAll('#filters .chip').forEach(function(c){
 });
 
 // ── meta (drivers, notes, past jobs) ──
-function loadMeta(){
-  try{var c=JSON.parse(localStorage.getItem(META_KEY)||'null');if(c&&c.data)meta=c.data;}catch(e){}
+// drivers / notes / past jobs: the saved copy is used as is for 30 minutes
+var META_FRESH=30*60*1000;
+function loadMeta(force){
+  var ts=0;
+  try{var c=JSON.parse(localStorage.getItem(META_KEY)||'null');if(c&&c.data){meta=c.data;ts=c.ts||0;}}catch(e){}
+  if(!force&&meta&&Date.now()-ts<META_FRESH)return Promise.resolve();
   return api({action:'tripMeta'}).then(function(m){
     localStorage.setItem(META_KEY,JSON.stringify({ts:Date.now(),data:m}));
     meta=m;renderDay();
@@ -358,23 +362,39 @@ function loadMeta(){
 }
 
 // ── the day ──
-var daySeq=0;
+// The day's jobs are saved on the phone: shown at once, then replaced by the
+// sheet's answer (the reload button spins meanwhile). Edits stay safe on an
+// old copy: the server finds the row by job + driver, not only by number.
+var daySeq=0, DAY_KEY='addtrip_day_', DAY_KEEP=8;
+function dayCached(iso){try{var c=JSON.parse(localStorage.getItem(DAY_KEY+iso)||'null');return c&&c.data&&c.data.date===iso?c.data:null;}catch(e){return null;}}
+function dayStore(r){
+  try{
+    localStorage.setItem(DAY_KEY+r.date,JSON.stringify({ts:Date.now(),data:r}));
+    var keys=[];for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf(DAY_KEY)===0)keys.push(k);}
+    keys.sort().reverse().slice(DAY_KEEP).forEach(function(k){localStorage.removeItem(k);});
+  }catch(e){}
+}
 function loadDay(){
   var iso=curIso(),seq=++daySeq;
   $('day-title').firstChild.textContent='งาน'+thDay(iso,true);
   $('reload').classList.add('spin');
-  if(!day||day.date!==iso){day=null;$('list').innerHTML='<div class="empty">กำลังโหลด...</div>';$('day-sub').textContent='';$('filters').hidden=true;}
+  if(!day||day.date!==iso){
+    day=dayCached(iso);
+    if(day)renderDay();
+    else{$('list').innerHTML='<div class="empty">กำลังโหลด...</div>';$('day-sub').textContent='';$('filters').hidden=true;}
+  }
   return api({action:'tripDay',date:iso}).then(function(r){
     if(seq!==daySeq)return;
-    day=r;showMsg('page-msg','','');renderDay();
+    day=r;dayStore(r);showMsg('page-msg','','');renderDay();
   }).catch(function(e){
     if(seq!==daySeq)return;
+    if(day&&day.date===iso){showMsg('page-msg','err','แสดงข้อมูลที่จำไว้ อัปเดตไม่ได้: '+errText(e));return;}
     day=null;$('list').innerHTML='<div class="empty">'+esc(errText(e))+'</div>';
     $('n-6w').textContent='';$('n-tr').textContent='';$('filters').hidden=true;
     $('open-add').disabled=$('open-batch').disabled=true;
   }).then(function(){if(seq===daySeq)$('reload').classList.remove('spin');});
 }
-$('reload').addEventListener('click',function(){loadMeta();loadDay();});
+$('reload').addEventListener('click',function(){loadMeta(true);loadDay();});
 
 function renderDay(){
   if(!day)return;
@@ -697,7 +717,7 @@ $('setup-save').addEventListener('click',function(){
   if(u)localStorage.setItem('addtrip_url',u);else localStorage.removeItem('addtrip_url');
   if(t)localStorage.setItem('addtrip_token',t);else localStorage.removeItem('addtrip_token');
   $('setup').classList.remove('show');
-  loadMeta();loadDay();
+  loadMeta(true);loadDay();
 });
 
 // ── start ──
