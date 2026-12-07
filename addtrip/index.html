@@ -295,7 +295,7 @@ function errText(e){
   if(e instanceof TypeError||m==='Failed to fetch')return navigator.onLine?'ต่อ Apps Script ไม่ได้: ยังไม่ได้ติดตั้ง trip_api.gs หรือยังไม่ได้ deploy เวอร์ชันใหม่':'ไม่มีอินเทอร์เน็ต ลองใหม่อีกครั้ง';
   return m;
 }
-function showMsg(id,type,text){var m=$(id);m.className='msg'+(type?' '+type:'');m.textContent=text||'';}
+function showMsg(id,type,text){var m=$(id);m.className='msg'+(type?' '+type:'');m.textContent=text||'';if(type==='err'&&m.scrollIntoView)m.scrollIntoView({block:'nearest',behavior:'smooth'});}
 var toastT=0;
 function toast(text){var t=$('toast');t.textContent=text;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');},3200);}
 
@@ -605,7 +605,7 @@ $('del-go').addEventListener('click',function(){
     toast('ลบงานแล้ว · '+String(job).trim());
     try{TRRAudit.log('addtrip','delete_trip',job+(name?' · '+name:'')+' ← '+r.tab+' แถว '+r.row);}catch(err){}
     flashRows=[];closeSheets();loadDay();
-  }).catch(function(err){showMsg('ed-msg','err',errText(err));delAsk(false);})
+  }).catch(function(err){var t=errText(err);delAsk(false);showMsg('ed-msg','err','ลบไม่ได้: '+t);toast('ลบไม่ได้: '+t);})
   .then(function(){saving=false;$('del-go').disabled=false;$('del-no').disabled=false;$('del-go').textContent='ลบงานนี้';});
 });
 $('more-toggle').addEventListener('click',function(){$('more-box').classList.toggle('show');});
