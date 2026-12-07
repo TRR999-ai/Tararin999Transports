@@ -5,8 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ระบบจัดการงานขนส่ง</title>
 <link rel="icon" type="image/png" href="../TRR999logo.png">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');var _a=localStorage.getItem('trr_accent');if(_a&&_a!=='ocean')document.documentElement.setAttribute('data-accent',_a);</script>
+<script>if(localStorage.getItem('trr_dark_mode')==='1')document.documentElement.classList.add('dark');</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="../audit.js?v=1"></script>
@@ -306,9 +305,111 @@ html.dark .trip-card{background:var(--glass-bg-card);border-color:var(--glass-bo
 html.dark .trip-desc{background:var(--input-bg);color:var(--text);border-color:var(--input-border);}
 html.dark .output-box{background:var(--glass-bg-subtle);color:var(--text);border-color:var(--glass-border-sm);}
 html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);color:var(--text);border-color:var(--input-border);}
+
+/* ═══ TARARIN 999 flat theme (tokens from glass.css) ═══ */
+:where(input:not([type=checkbox]):not([type=radio]):not([type=date]),select,textarea){font-family:inherit;background:var(--input-bg);color:var(--text);border:1px solid var(--input-border);border-radius:10px}
+:where(input,select,textarea):focus{outline:none;border-color:var(--input-focus);box-shadow:0 0 0 3px var(--tint)}
+input[type=checkbox]{accent-color:var(--primary2);width:18px;height:18px}
+body{background:var(--canvas);font-size:15px}
+header{background:var(--surface);box-shadow:none;border-bottom:1px solid var(--line)}
+html.in-iframe header,html.dark.in-iframe header{background:var(--surface)!important;border-bottom:1px solid var(--line)!important;padding:8px 12px!important}
+.main{max-width:784px;padding:16px 12px 32px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:none;padding:18px}
+.card-title{font-size:15px;color:var(--text);border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:14px}
+.card-note{font-size:12px;font-weight:400;color:var(--muted)}
+.card-alert{border-color:#F3B7B3;background:#FFF8F7}
+.card-alert .card-title{color:#B42318;border-bottom-color:#F8D4D0}
+html.dark .card-alert{border-color:#5B2A27;background:#1D1416}
+html.dark .card-alert .card-title{color:#FDA29B;border-bottom-color:#3A2224}
+.trips-head{font-size:15px;font-weight:700;color:var(--text)}
+#tripCount{color:var(--accent)}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:12px;border:1px solid transparent;font-weight:600;box-shadow:none}
+.btn:active{transform:none;opacity:.85}
+.btn-sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.btn-blue,.btn-blue:hover{background:var(--primary2);color:#fff;transform:none}
+html.dark .btn-blue,html.dark .btn-blue:hover{background:#4C63C4}
+.btn-green,.btn-green:hover{background:var(--money);color:#fff}
+html.dark .btn-green,html.dark .btn-green:hover{color:#06120B}
+.btn-ghost{background:var(--surface);color:var(--text);border-color:var(--line)}
+.btn-ghost:hover{background:var(--glass-bg-subtle)}
+.btn-red,.btn-red:hover{background:var(--surface);color:#D92D20;border-color:#F3B7B3}
+html.dark .btn-red,html.dark .btn-red:hover{color:#F97066;border-color:#5B2A27}
+.btn-danger-text{color:#D92D20}
+html.dark .btn-danger-text{color:#F97066}
+.btn-copy{min-height:48px;padding:0 24px;font-size:15px}
+.section-actions{gap:8px}
+/* form */
+.form-group label{font-size:13px;color:var(--text2);text-transform:none;letter-spacing:0}
+.form-group input:not([type=checkbox]),.form-group select,.add-row input{min-height:42px;border:1px solid var(--input-border);border-radius:10px;padding:0 12px;background:var(--input-bg);color:var(--text)}
+.form-group input[readonly]{background:var(--glass-bg-subtle);color:var(--text2)}
+textarea,.trip-desc{border:1px solid var(--input-border);border-radius:12px;background:var(--input-bg);color:var(--text)}
+/* trip cards */
+.trip-card{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:none;padding:14px}
+.trip-card:hover{transform:none;box-shadow:none}
+.trip-card .form-row{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+.trip-card.type-6wheel{border-left:4px solid var(--primary2)}
+.trip-card.type-trailer{border-left:4px solid #E65100}
+.trip-num{background:var(--primary2);width:32px;height:32px;min-width:32px}
+.trip-num.trailer{background:#E65100}
+.trip-top .btn-red{width:40px;min-width:40px;padding:0;order:3}
+.type-toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.type-btn{min-height:42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--text2)}
+.type-btn.sel-6wheel{border-color:var(--accent);background:var(--tint);color:var(--accent)}
+.type-btn.sel-trailer{border-color:#E65100;background:#FFF3E8;color:#B54708}
+html.dark .type-btn.sel-trailer{background:rgba(230,81,0,.18);color:#FDB022}
+.form-group{min-width:0}
+.form-group input:not([type=checkbox]),.form-group select{width:100%;min-width:0}
+input[type=checkbox]{flex-shrink:0}
+.form-group label select{width:auto;max-width:55%!important;min-width:0}
+.temp-check{font-size:13px;color:var(--text2);min-height:36px;margin-top:0}
+.plate-input-wrap input{min-height:42px!important;border-radius:10px!important;padding:0 12px!important}
+.plate-input-wrap input[readonly]{background:var(--glass-bg-subtle)!important;border:1px solid var(--input-border)!important;color:var(--text2)!important}
+html.dark .plate-input-wrap input:not([readonly]){background:rgba(230,81,0,.12)!important;color:var(--text)!important}
+.form-group label select{min-height:32px!important;border:1px solid var(--input-border)!important;border-radius:8px!important;background:var(--input-bg)!important;color:var(--text2)!important}
+/* LINE message preview: reads like the message that will be sent */
+.output-box{background:var(--glass-bg-subtle);color:var(--text);border:1px solid var(--line);border-radius:12px;font-family:inherit;font-size:15px;line-height:1.7}
+/* driver modal */
+.modal{background:var(--surface);border:1px solid var(--line);border-radius:20px}
+.modal-close{width:40px;height:40px;background:var(--glass-bg-subtle);color:var(--text);border:1px solid var(--line)}
+.sync-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:6px 6px 6px 12px;background:var(--tint);border-radius:12px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:320px}
+.tab{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text2)}
+.tab.active-6wheel,html.dark .tab.active-6wheel{background:var(--tint);color:var(--accent);border-color:var(--accent)}
+.tab.active-trailer,html.dark .tab.active-trailer{background:#FFF3E8;color:#B54708;border-color:#E65100}
+html.dark .tab.active-trailer{background:rgba(230,81,0,.18);color:#FDB022}
+html.dark .tab{background:var(--surface);color:var(--text2)}
+.site-pill{min-height:34px;border-radius:999px;background:var(--surface)}
+.add-row{background:var(--glass-bg-subtle);border:1px solid var(--line);border-radius:12px}
+.add-driver-btn{align-self:flex-end;min-height:42px}
+.dtable th{background:var(--glass-bg-subtle);color:var(--text2);text-transform:none;font-size:12px;border-bottom:1px solid var(--line)}
+.dtable td{border-bottom:1px solid var(--line)}
+.dtable tr:hover td{background:var(--glass-bg-subtle)}
+#driverBody input:not(.site-inp),#driverBody .site-inp{min-height:36px!important;border:1px solid var(--input-border)!important;border-radius:8px!important;background:var(--input-bg)!important;color:var(--text)!important}
+#driverBody .site-inp{border-left:4px solid var(--line)!important}
+/* phones: the table scrolls sideways, so give names room instead of squeezing them */
+@media(max-width:640px){#driverBody td input:not(.site-inp){min-width:150px}#driverBody td:nth-child(5) input{min-width:120px}#driverBody .site-inp{min-width:110px}}
+#cpPopup{background:var(--surface);border-color:var(--line)}
+.toast{background:#121826;border-radius:14px}
+@media(pointer:coarse){
+  .btn-sm,.site-pill,.cp-swatch{min-height:40px}
+  .cp-swatch{width:32px;height:32px;min-height:32px}
+  .form-group label select{min-height:36px!important}
+  #driverBody .drag-handle{padding:8px 6px!important}
+}
+@media(max-width:480px){
+  .card{padding:14px;border-radius:14px}
+  .main{padding:10px 8px 28px}
+  .section-actions .btn{flex:1 1 140px}
+  .btn-copy{flex:1}
+  .modal{border-radius:20px 20px 0 0}
+  .tabs{max-width:none}
+  /* pickup + drop-off times side by side */
+  .trip-card .form-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .trip-card .form-row>.form-group:not(:nth-child(6)):not(:nth-child(7)){grid-column:1/-1}
+}
 </style>
 <script>if(window.self!==window.top)document.documentElement.classList.add('in-iframe');</script>
-  <link rel="stylesheet" href="../glass-components.css?v=1">
 </head>
 <body>
 <script>(function(){var pw=localStorage.getItem('trr_pw_hash'),ses=localStorage.getItem('trr_session');if(pw&&ses===pw)return;try{sessionStorage.setItem('trr_redirect',location.href);}catch(e){}location.replace('../index.html');})();</script>
@@ -328,10 +429,10 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
 <div class="main">
 
   <!-- ANNOUNCE CARD -->
-  <div class="card" style="border:2px solid #ef5350;">
-    <div class="card-title" style="color:#c62828;">ประกาศ / แจ้งให้ทราบ <span style="font-size:12px;font-weight:400;color:#999;">(จะอยู่บนสุดใน Output)</span></div>
+  <div class="card card-alert">
+    <div class="card-title">ประกาศ / แจ้งให้ทราบ <span class="card-note">อยู่บนสุดของข้อความ</span></div>
     <textarea id="announceText" placeholder="เช่น ผรม.ขนส่งแจ้งกำลังรถ จัดงานตามสัดส่วน ธรารินทร์ 80% เผ่าปัญญา 20%&#10;งานวันนี้ 6 ล้อมีงาน 8 เที่ยว..."
-      style="min-height:80px; border-color:#ef5350;"
+      style="min-height:80px;"
       oninput="saveAnnounce(); updateOutput()"></textarea>
   </div>
 
@@ -408,7 +509,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
     <div class="section-actions">
       <button class="btn btn-blue"  onclick="parseText()">วิเคราะห์และจัดเที่ยวงาน</button>
       <button class="btn btn-ghost" onclick="addEmptyTrip()">เพิ่มเที่ยวงานเปล่า</button>
-      <button class="btn btn-ghost btn-sm" onclick="clearAll()" style="color:#c62828;">ล้างทั้งหมด</button>
+      <button class="btn btn-ghost btn-sm btn-danger-text" onclick="clearAll()">ล้างทั้งหมด</button>
       <span class="hint">หรือกด "เพิ่มเที่ยวงานเปล่า" เพื่อกรอกเองทีละเที่ยว</span>
     </div>
   </div>
@@ -416,8 +517,8 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
   <!-- TRIPS SECTION -->
   <div id="tripsSection" style="display:none;">
     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; padding:0 2px;">
-      <div style="font-size:15px; font-weight:700; color:#444;">
-        เที่ยวงาน <span id="tripCount" style="color:#1B2770;"></span>
+      <div class="trips-head">
+        เที่ยวงาน <span id="tripCount"></span>
       </div>
       <button class="btn btn-ghost btn-sm" onclick="addEmptyTrip()">เพิ่มเที่ยว</button>
     </div>
@@ -425,10 +526,10 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
   </div>
 
   <!-- FOOTER NOTE CARD -->
-  <div id="footerCard" class="card" style="border:2px solid #ef5350; display:none;">
-    <div class="card-title" style="color:#c62828;">หมายเหตุท้าย <span style="font-size:12px;font-weight:400;color:#999;">(จะอยู่ล่างสุดใน Output)</span></div>
+  <div id="footerCard" class="card card-alert" style="display:none;">
+    <div class="card-title">หมายเหตุท้าย <span class="card-note">อยู่ล่างสุดของข้อความ</span></div>
     <textarea id="footerText" placeholder="เช่น หมายเหตุ : ขอชื่อ พขร ท่านที่2 และเบอร์โทรศัพท์ พขร ทุกครั้งด้วยครับ"
-      style="min-height:70px; border-color:#ef5350;"
+      style="min-height:70px;"
       oninput="saveFooter(); updateOutput()"></textarea>
   </div>
 
@@ -437,7 +538,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
     <div class="card-title">ข้อความพร้อมส่ง LINE</div>
     <div id="outputPreview" class="output-box"></div>
     <div style="margin-top:14px; display:flex; gap:10px; flex-wrap:wrap;">
-      <button class="btn btn-green" onclick="copyAll()" style="font-size:15px; padding:11px 24px;">
+      <button class="btn btn-green btn-copy" onclick="copyAll()">
         Copy ทั้งหมด
       </button>
       <button class="btn btn-ghost" onclick="updateOutput()">อัปเดต Preview</button>
@@ -455,10 +556,10 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
     </div>
 
     <!-- Firebase sync bar -->
-    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:9px 12px;background:#f5f9ff;border-radius:8px;border:1px solid #dde3ff;">
+    <div class="sync-bar">
       <span id="syncDot" style="width:10px;height:10px;border-radius:50%;background:#2196f3;flex-shrink:0;" title="กำลังเชื่อมต่อ..."></span>
-      <span style="font-size:12px;color:#555;white-space:nowrap;">Firebase:</span>
-      <span id="syncLabel" style="flex:1;font-size:12px;color:#888;">กำลังเชื่อมต่อ...</span>
+      <span style="font-size:12px;color:var(--text2);white-space:nowrap;">Firebase:</span>
+      <span id="syncLabel" style="flex:1;font-size:12px;color:var(--muted);">กำลังเชื่อมต่อ...</span>
       <button class="btn btn-ghost btn-sm" onclick="loadFromFirestore()" title="โหลดจาก Firebase" style="display:flex;align-items:center;gap:5px;padding:5px 10px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>รีโหลด</button>
     </div>
 
@@ -494,7 +595,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
         <label>หน้างาน</label>
         <input type="text" id="nSite" placeholder="ปตท / Amway…" />
       </div>
-      <button class="btn btn-blue btn-sm" onclick="addDriver()" style="height:36px; margin-top:20px;">+ เพิ่ม</button>
+      <button class="btn btn-blue btn-sm add-driver-btn" onclick="addDriver()">เพิ่มคนขับ</button>
     </div>
 
     <table class="dtable">
@@ -512,7 +613,7 @@ html.dark .form-row input,html.dark .form-row select{background:var(--input-bg);
 <div id="cpPopup">
   <div id="cpGrid"></div>
   <div style="margin-top:8px;padding-top:8px;border-top:1px solid #eee;display:flex;justify-content:flex-end;">
-    <button onclick="resetColorFromPicker()" style="font-size:12px;padding:3px 10px;border:1px solid #ddd;border-radius:6px;background:#f5f5f5;cursor:pointer;font-family:inherit;">&#x21A9; อัตโนมัติ</button>
+    <button class="btn btn-ghost btn-sm" onclick="resetColorFromPicker()">สีอัตโนมัติ</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1342,7 +1443,7 @@ function buildCard(t, idx) {
             '<button class="type-btn' + (t.type === '6wheel'  ? ' sel-6wheel'  : '') + '"' +
               ' onclick="setType(' + t.id + ',\'6wheel\')">6 ล้อ</button>' +
             '<button class="type-btn' + (t.type === 'trailer' ? ' sel-trailer' : '') + '"' +
-              ' onclick="setType(' + t.id + ',\'trailer\')">เทรลเลอร่</button>' +
+              ' onclick="setType(' + t.id + ',\'trailer\')">เทรลเลอร์</button>' +
           '</div>' +
         '</div>' +
 
