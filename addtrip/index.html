@@ -282,7 +282,7 @@ function api(body){
     .then(function(r){return r.text();})
     .then(function(t){
       var j;try{j=JSON.parse(t);}catch(e){throw new Error('setup');}
-      if(!j.ok)throw new Error(j.error||'error');
+      if(!j.ok){var er=new Error(j.error||'error');er.api=j.api||'';er.server=true;throw er;}
       return j;
     });
 }
@@ -605,7 +605,7 @@ $('del-go').addEventListener('click',function(){
     toast('ลบงานแล้ว · '+String(job).trim());
     try{TRRAudit.log('addtrip','delete_trip',job+(name?' · '+name:'')+' ← '+r.tab+' แถว '+r.row);}catch(err){}
     flashRows=[];closeSheets();loadDay();
-  }).catch(function(err){var t=errText(err);delAsk(false);showMsg('ed-msg','err','ลบไม่ได้: '+t);toast('ลบไม่ได้: '+t);})
+  }).catch(function(err){var t=errText(err);if(err&&err.server&&!err.api)t+=' (Apps Script ที่ตอบยังเป็นตัวเก่า: วาง trip_api.gs ใหม่แล้ว deploy เวอร์ชันใหม่ของ trip api)';delAsk(false);showMsg('ed-msg','err','ลบไม่ได้: '+t);toast('ลบไม่ได้: '+t);})
   .then(function(){saving=false;$('del-go').disabled=false;$('del-no').disabled=false;$('del-go').textContent='ลบงานนี้';});
 });
 $('more-toggle').addEventListener('click',function(){$('more-box').classList.toggle('show');});
