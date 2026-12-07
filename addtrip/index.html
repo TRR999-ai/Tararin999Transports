@@ -368,6 +368,11 @@ function renderDay(){
     $('day-sub').textContent='';$('filters').hidden=true;
     $('list').innerHTML='<div class="empty">'+esc(t&&t.error||'ยังไม่มีแท็บเดือนนี้ในชีต')+'</div>';return;
   }
+  if(!t.spec){
+    // trip_api.gs v2.6.0 answers without the column list
+    $('open-add').disabled=$('open-batch').disabled=true;$('day-sub').textContent='';$('filters').hidden=true;
+    $('list').innerHTML='<div class="empty">Apps Script ยังเป็น trip_api.gs เวอร์ชันเก่า<br>วางไฟล์ใหม่แล้ว Deploy เป็น New version</div>';return;
+  }
   var spec=t.spec,rows=t.rows||[];
   var isWait=function(r){return !String(rowVal(spec,r,'name')).trim();};
   var noKm=function(r){return rowVal(spec,r,'km')==='';};
