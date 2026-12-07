@@ -14,87 +14,142 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none!important}
 body{font-size:14px;color:var(--text);background:var(--canvas);min-height:100vh;-webkit-text-size-adjust:100%}
-button,input,select{font:inherit;color:inherit}
-.wrap{max-width:720px;margin:0 auto;padding:16px 16px 60px}
+body.lock{overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+.wrap{max-width:760px;margin:0 auto;padding:16px 16px 90px}
 .head{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
 .head h1{font-size:20px;font-weight:700}
 .head .sub{color:var(--muted);font-size:13px}
 html.in-iframe .head{display:none}
 
-/* segmented + date chips */
+/* kind + date */
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
-.seg button{min-height:40px;border:none;border-radius:10px;background:none;font-weight:600;color:var(--text2);cursor:pointer}
+.seg button{min-height:42px;border:none;border-radius:10px;background:none;font-weight:600;color:var(--text2);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .seg button.on{background:var(--primary2);color:#fff}
+.seg .n{font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--canvas);color:var(--text2)}
+.seg .n:empty{display:none}
+.seg button.on .n{background:rgba(255,255,255,.2);color:#fff}
 .dates{display:flex;gap:6px;align-items:center;margin-bottom:12px;overflow-x:auto;scrollbar-width:none}
 .dates::-webkit-scrollbar{display:none}
-.chip{flex-shrink:0;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text2);font-weight:600;cursor:pointer;white-space:nowrap}
+.chip{flex-shrink:0;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--text2);font-weight:600;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
 .chip.on{background:var(--tint);color:var(--accent);border-color:var(--accent)}
-.pick{position:relative;display:inline-flex;align-items:center}
+.pick{position:relative}
 .pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
 
-/* form */
-.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
-.card+.card{margin-top:12px}
+/* day bar */
+.bar{display:flex;align-items:center;gap:8px;margin:4px 2px 10px}
+.bar h2{font-size:16px;font-weight:700;flex:1;min-width:0}
+.bar h2 small{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+.icon-btn{width:40px;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text2);flex-shrink:0}
+.icon-btn svg{width:18px;height:18px}
+.icon-btn.spin svg{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.filters{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filters .chip{min-height:34px;font-size:13px;padding:0 12px}
+
+/* job cards */
+.list{display:flex;flex-direction:column;gap:8px}
+.job{display:block;width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px 12px;cursor:pointer;position:relative}
+.job:hover{border-color:var(--accent)}
+.job:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.job.wait{border-style:dashed;border-color:#E0A526}
+.job.flash{box-shadow:0 0 0 3px var(--tint);border-color:var(--accent)}
+.job .top{display:flex;align-items:flex-start;gap:10px}
+.job .jn{flex:1;min-width:0;font-weight:700;font-size:15px;line-height:1.35;word-break:break-word}
+.job .km{flex-shrink:0;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.job .km small{display:block;font-weight:500;font-size:11px;color:var(--muted)}
+.job .who{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;padding-right:52px}
+.job .dn{font-weight:600;color:var(--text)}
+.badge{display:inline-flex;align-items:center;min-height:22px;padding:0 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.badge.wait{background:#FEF3D6;color:#8A5A00}
+.badge.miss{background:#FDECEC;color:#9B1C1C}
+html.dark .badge.wait{background:rgba(250,180,20,.16);color:#FCD38D}
+html.dark .badge.miss{background:rgba(231,76,60,.16);color:#FCA5A5}
+.plate{display:inline-block;background:var(--plate);color:#121826;font-weight:700;border-radius:6px;padding:1px 8px;font-size:12px;white-space:nowrap}
+.job .meta{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:6px;padding-right:52px;font-size:12px;color:var(--muted)}
+.job .meta b{font-weight:600;color:var(--text2)}
+.job .row-no{position:absolute;right:14px;bottom:12px;font-size:11px;color:var(--muted)}
+.empty{padding:26px 14px;color:var(--muted);text-align:center;background:var(--surface);border:1px dashed var(--line);border-radius:14px;line-height:1.6}
+
+/* bottom actions */
+.actions{position:fixed;left:0;right:0;bottom:0;z-index:30;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--canvas);border-top:1px solid var(--line);display:flex;justify-content:center}
+.actions .in{display:flex;gap:8px;width:100%;max-width:728px}
+.btn{min-height:48px;border:none;border-radius:14px;font-size:15px;font-weight:700;cursor:pointer;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.pri{background:var(--primary2);color:#fff;flex:1}
+.btn.sec{background:var(--surface);border:1px solid var(--line);color:var(--text)}
+.btn:disabled{opacity:.5;cursor:default}
+.btn svg{width:18px;height:18px}
+
+/* sheet (add / edit form) */
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center}
+.scrim.show{display:flex}
+.sheet{width:100%;max-width:640px;max-height:94vh;background:var(--surface);border-radius:20px 20px 0 0;display:flex;flex-direction:column;overflow:hidden}
+@media(min-width:700px){.scrim{align-items:center}.sheet{border-radius:20px;max-height:88vh}}
+.sh-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.sh-head h3{flex:1;font-size:17px;font-weight:700}
+.sh-head small{display:block;font-size:12px;color:var(--muted);font-weight:500;margin-top:2px}
+.sh-body{padding:14px 16px;overflow-y:auto;flex:1;-webkit-overflow-scrolling:touch}
+.sh-foot{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;gap:8px}
 .f{position:relative;margin-bottom:14px}
-.f:last-child{margin-bottom:0}
-.f>label,.lbl{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px}
-.f input,.f select{width:100%;min-height:44px;padding:0 12px;border:1px solid var(--input-border);border-radius:12px;background:var(--input-bg);font-size:16px}
-.f input:focus,.f select:focus{outline:none;border-color:var(--input-focus);box-shadow:0 0 0 3px var(--tint)}
+.f>label{display:block;font-size:13px;font-weight:600;color:var(--text2);margin-bottom:6px}
+.f input,.f select,.f textarea{width:100%;min-height:46px;padding:0 12px;border:1px solid var(--input-border);border-radius:12px;background:var(--input-bg);font-size:16px}
+.f textarea{padding:10px 12px;min-height:180px;line-height:1.5;resize:vertical}
+.f input:focus,.f select:focus,.f textarea:focus{outline:none;border-color:var(--input-focus);box-shadow:0 0 0 3px var(--tint)}
+.f label.cb{display:flex;align-items:center;gap:10px;min-height:44px}
+.f input[type=checkbox]{width:22px;height:22px;min-height:0}
+.f.chg>label::after{content:'แก้แล้ว';margin-left:8px;font-size:11px;font-weight:700;color:var(--accent)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.hint{font-size:12px;color:var(--muted);margin-top:6px;min-height:16px}
+.inp{position:relative}
+.clear{position:absolute;right:4px;top:4px;width:38px;height:38px;border:none;background:none;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;display:none}
+.inp.has .clear{display:block}
+.inp.has input{padding-right:40px}
+.hint{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5}
 .hint b{color:var(--text)}
-.plate{display:inline-block;background:var(--plate);color:#121826;font-weight:700;border-radius:6px;padding:1px 8px;font-size:13px}
-.linkbtn{border:none;background:none;color:var(--accent);font-weight:600;cursor:pointer;padding:4px 0;margin-left:8px;font-size:13px}
-.sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.14);max-height:300px;overflow-y:auto;display:none}
+.sug{position:absolute;left:0;right:0;top:100%;margin-top:4px;z-index:20;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 30px rgba(15,23,42,.16);max-height:260px;overflow-y:auto;display:none}
 .sug.show{display:block}
 .sug button{display:flex;width:100%;align-items:center;gap:10px;min-height:44px;padding:8px 12px;border:none;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
 .sug button:last-child{border-bottom:none}
 .sug button:hover,.sug button.hl{background:var(--tint)}
 .sug .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sug .m{flex-shrink:0;color:var(--muted);font-size:12px}
-.more{border:none;background:none;color:var(--accent);font-weight:600;cursor:pointer;min-height:40px;padding:0}
-#more-box{display:none;margin-top:6px}
+.sec-h{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin:4px 0 8px;border:none;border-top:1px solid var(--line);background:none;padding:10px 0 0;font-weight:700;color:var(--text2);cursor:pointer}
+.sec-h span{font-size:12px;font-weight:500;color:var(--muted)}
+#more-box{display:none}
 #more-box.show{display:block}
-.save{width:100%;min-height:50px;margin-top:14px;border:none;border-radius:14px;background:var(--primary2);color:#fff;font-size:16px;font-weight:700;cursor:pointer}
-.save:disabled{opacity:.55;cursor:default}
-.msg{display:none;margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5}
+.calc{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:14px}
+.calc div{background:var(--canvas);border-radius:10px;padding:8px 10px}
+.calc span{display:block;font-size:11px;color:var(--muted)}
+.calc b{font-size:14px;font-weight:600;word-break:break-word}
+.msg{display:none;padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.5;margin-bottom:12px}
 .msg.ok{display:block;background:#E7F6EE;color:#0B6B3A}
 .msg.err{display:block;background:#FDECEC;color:#9B1C1C}
 html.dark .msg.ok{background:rgba(46,204,113,.14);color:#6EE7A8}
 html.dark .msg.err{background:rgba(231,76,60,.16);color:#FCA5A5}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);z-index:60;max-width:calc(100% - 32px);background:#121826;color:#fff;padding:12px 16px;border-radius:12px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.25);display:none}
+.toast.show{display:block}
 
-/* day list */
-.day-h{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 10px}
-.day-h h2{font-size:16px;font-weight:700}
-.day-h span{font-size:13px;color:var(--muted)}
-.trip{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
-.trip:last-child{border-bottom:none}
-.trip .nm{font-weight:700}
-.trip .jb{grid-column:1/-1;color:var(--text2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.trip .km{color:var(--muted);font-size:13px;text-align:right}
-.trip.new{background:var(--tint)}
-.trip.open{cursor:pointer}
-.trip.open .nm{color:var(--accent)}
-.list{padding:0;overflow:hidden}
-.empty{padding:18px 14px;color:var(--muted);text-align:center}
-.foot{margin-top:24px;text-align:center}
-#setup{display:none;margin-top:10px;text-align:left}
+.foot{margin-top:28px;text-align:center}
+.linkbtn{border:none;background:none;color:var(--accent);font-weight:600;cursor:pointer;min-height:40px;padding:0 6px}
+#setup{display:none;margin-top:10px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
 #setup.show{display:block}
 @media(max-width:480px){
-  .wrap{padding:12px 10px 50px}
-  .card{padding:14px}
+  .wrap{padding:12px 10px 90px}
+  .actions{padding-left:10px;padding-right:10px}
 }
+@media (prefers-reduced-motion:reduce){.icon-btn.spin svg{animation:none}}
 </style>
 </head>
 <body>
 <script>(function(){var pw=localStorage.getItem('trr_pw_hash'),ses=localStorage.getItem('trr_session');if(pw&&ses===pw)return;try{sessionStorage.setItem('trr_redirect',location.href);}catch(e){}location.replace('../index.html');})();</script>
 <div class="wrap">
-  <div class="head"><h1>เพิ่มเที่ยว</h1><span class="sub">บันทึกลงชีตงานรายเดือน</span></div>
+  <div class="head"><h1>เพิ่มเที่ยว</h1><span class="sub">ดู เพิ่ม แก้งานในชีตงานรายเดือน</span></div>
 
   <div class="seg" role="tablist">
-    <button type="button" id="k-6w" class="on" onclick="setKind('6w')">6 ล้อ</button>
-    <button type="button" id="k-tr" onclick="setKind('tr')">เทรลเลอร์</button>
+    <button type="button" id="k-6w" class="on">6 ล้อ <span class="n" id="n-6w"></span></button>
+    <button type="button" id="k-tr">เทรลเลอร์ <span class="n" id="n-tr"></span></button>
   </div>
   <div class="dates" id="dates">
     <button type="button" class="chip" data-off="-1">เมื่อวาน</button>
@@ -103,64 +158,21 @@ html.dark .msg.err{background:rgba(231,76,60,.16);color:#FCA5A5}
     <label class="chip pick" id="pick"><span id="date-lbl">เลือกวัน</span><input type="date" id="date" aria-label="เลือกวันที่"></label>
   </div>
 
-  <form class="card" id="form" autocomplete="off" onsubmit="saveTrip(event)">
-    <div class="f">
-      <label for="name">คนขับ</label>
-      <input id="name" placeholder="พิมพ์ชื่อ" enterkeyhint="next">
-      <div class="sug" id="sug-name"></div>
-      <div class="hint" id="name-hint"></div>
-    </div>
-    <div class="f" id="plate-f" hidden>
-      <label for="plate">ทะเบียน (ถ้าเปลี่ยนคัน)</label>
-      <input id="plate" placeholder="เช่น 71-6515">
-    </div>
-    <div class="f">
-      <label for="job">ชื่องาน</label>
-      <input id="job" placeholder="พิมพ์ชื่องาน หรือเลือกจากงานเดิม" enterkeyhint="next">
-      <div class="sug" id="sug-job"></div>
-    </div>
-    <div class="row2">
-      <div class="f">
-        <label for="km">ระยะทาง (กม.)</label>
-        <input id="km" type="number" inputmode="decimal" min="0" step="1" placeholder="0">
-      </div>
-      <div class="f">
-        <label for="note">หมายเหตุ</label>
-        <select id="note"><option value="">ไม่มี</option></select>
-      </div>
-    </div>
-    <div class="hint" id="km-hint" style="margin-top:-8px;margin-bottom:10px"></div>
-    <div class="f" id="rate-f" hidden>
-      <label for="rate">เรท (กม./ลิตร)</label>
-      <input id="rate" type="number" inputmode="decimal" min="0" step="0.1" placeholder="เช่น 3.3">
-    </div>
-    <div class="row2">
-      <div class="f">
-        <label for="start">ขึ้นงาน</label>
-        <input id="start" type="time">
-      </div>
-      <div class="f">
-        <label for="end">ส่งงาน</label>
-        <input id="end" type="time">
-      </div>
-    </div>
-    <button type="button" class="more" onclick="document.getElementById('more-box').classList.toggle('show')">ตัวเลือกเพิ่ม</button>
-    <div id="more-box">
-      <div class="f">
-        <label for="status">สถานะ</label>
-        <select id="status"><option value="">ไม่ระบุ</option></select>
-      </div>
-    </div>
-    <button type="submit" class="save" id="save">บันทึกลงชีต</button>
-    <div class="msg" id="msg" role="status"></div>
-  </form>
-
-  <div class="day-h"><h2 id="day-title">เที่ยวในชีต</h2><span id="day-count"></span></div>
-  <div class="card list" id="day-list"><div class="empty">กำลังโหลด...</div></div>
+  <div class="bar">
+    <h2 id="day-title">งานของวัน<small id="day-sub"></small></h2>
+    <button type="button" class="icon-btn" id="reload" aria-label="โหลดใหม่" title="โหลดใหม่"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg></button>
+  </div>
+  <div class="filters" id="filters" hidden>
+    <button type="button" class="chip on" data-f="all">ทั้งหมด</button>
+    <button type="button" class="chip" data-f="wait">รอคนขับ <span id="n-wait"></span></button>
+    <button type="button" class="chip" data-f="nokm">ยังไม่มีระยะ <span id="n-nokm"></span></button>
+  </div>
+  <div class="msg" id="page-msg" role="status"></div>
+  <div class="list" id="list"><div class="empty">กำลังโหลด...</div></div>
 
   <div class="foot">
-    <button type="button" class="more" onclick="document.getElementById('setup').classList.toggle('show')">ตั้งค่าการเชื่อมต่อ</button>
-    <div class="card" id="setup">
+    <button type="button" class="linkbtn" id="setup-toggle">ตั้งค่าการเชื่อมต่อ</button>
+    <div id="setup">
       <div class="f">
         <label for="gas-url">Apps Script URL</label>
         <input id="gas-url" placeholder="https://script.google.com/macros/s/.../exec">
@@ -169,10 +181,60 @@ html.dark .msg.err{background:rgba(231,76,60,.16);color:#FCA5A5}
         <label for="gas-token">Token (ถ้าตั้งไว้ใน Script properties)</label>
         <input id="gas-token" placeholder="เว้นว่างได้">
       </div>
-      <button type="button" class="save" style="margin-top:4px" onclick="saveSetup()">บันทึกการตั้งค่า</button>
+      <button type="button" class="btn pri" style="width:100%" id="setup-save">บันทึกการตั้งค่า</button>
     </div>
   </div>
 </div>
+
+<div class="actions"><div class="in">
+  <button type="button" class="btn sec" id="open-batch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>หลายงาน</button>
+  <button type="button" class="btn pri" id="open-add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>เพิ่มงาน</button>
+</div></div>
+
+<!-- add / edit one job -->
+<div class="scrim" id="ed-scrim">
+  <form class="sheet" id="ed" autocomplete="off" novalidate>
+    <div class="sh-head">
+      <h3 id="ed-title">เพิ่มงาน<small id="ed-sub"></small></h3>
+      <button type="button" class="icon-btn" data-close aria-label="ปิด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sh-body">
+      <div class="msg" id="ed-msg" role="status"></div>
+      <div class="calc" id="ed-calc" hidden></div>
+      <div id="ed-main"></div>
+      <button type="button" class="sec-h" id="more-toggle">รายละเอียดเพิ่ม <span id="more-sum"></span></button>
+      <div id="more-box"></div>
+    </div>
+    <div class="sh-foot">
+      <button type="button" class="btn sec" data-close>ยกเลิก</button>
+      <button type="submit" class="btn pri" id="ed-save">บันทึกลงชีต</button>
+    </div>
+  </form>
+</div>
+
+<!-- many jobs at once -->
+<div class="scrim" id="bt-scrim">
+  <form class="sheet" id="bt" autocomplete="off" novalidate>
+    <div class="sh-head">
+      <h3>เพิ่มหลายงาน<small id="bt-sub"></small></h3>
+      <button type="button" class="icon-btn" data-close aria-label="ปิด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div class="sh-body">
+      <div class="msg" id="bt-msg" role="status"></div>
+      <div class="f">
+        <label for="bt-text">ชื่องาน บรรทัดละงาน</label>
+        <textarea id="bt-text" placeholder="HUB-อุดรธานีUD514&#10;HUB-เชียงรายCR737&#10;HUB-เชียงรายCR737"></textarea>
+        <div class="hint">ใส่แค่ชื่องานได้ คนขับกับระยะทางค่อยแตะการ์ดใส่ทีหลัง · วางจากชีต 2 คอลัมน์ (ชื่องาน [Tab] ระยะทาง) ก็ได้</div>
+      </div>
+      <div class="hint" id="bt-count"></div>
+    </div>
+    <div class="sh-foot">
+      <button type="button" class="btn sec" data-close>ยกเลิก</button>
+      <button type="submit" class="btn pri" id="bt-save">เพิ่มงาน</button>
+    </div>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 (function(){try{var cfg={apiKey:"AIzaSyAQbnhjkyVuRIpe4UfOzCyXyAo6TB2Tlok",authDomain:"tararin999.firebaseapp.com",projectId:"tararin999",storageBucket:"tararin999.firebasestorage.app",messagingSenderId:"167015953995",appId:"1:167015953995:web:9a1efe5ce392a78886ffce"};try{firebase.app();}catch(e){firebase.initializeApp(cfg);}}catch(e){}})();
@@ -182,16 +244,20 @@ html.dark .msg.err{background:rgba(231,76,60,.16);color:#FCA5A5}
 // Same web app as the portal's Fleet sync; trip_api.gs adds doPost to it.
 var DEFAULT_URL='https://script.google.com/macros/s/AKfycby4cVxSxzNuZUqSRmCTWf6dnGtsyQlW6mswPWx9ZHYr7a-s6sBLzhASXM51Mp2lSz1J/exec';
 var META_KEY='addtrip_meta', KIND_KEY='addtrip_kind';
-var meta=null, kind=localStorage.getItem(KIND_KEY)||'6w', busy=false, dayRows=[], lastAdded=null;
+var MAIN_ROLES=['job','name','km','note','plate','start','end','rate'];
+var meta=null, kind=localStorage.getItem(KIND_KEY)||'6w', day=null, filter='all', flashRows=[];
+var ed=null;   // open form: {mode:'add'|'edit', spec, row, date, kind, tab}
 var $=function(id){return document.getElementById(id);};
 
 function url(){return localStorage.getItem('addtrip_url')||DEFAULT_URL;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
-function norm(s){return String(s||'').replace(/\s+/g,'').toLowerCase();}
+function norm(s){return String(s==null?'':s).replace(/\s+/g,'').toLowerCase();}
 function pad(n){return n<10?'0'+n:''+n;}
 function isoOf(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
 function dateOf(iso){var p=iso.split('-');return new Date(+p[0],p[1]-1,+p[2]);}
-function thDay(iso){return dateOf(iso).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short'});}
+function thDay(iso,long){return dateOf(iso).toLocaleDateString('th-TH',long?{weekday:'long',day:'numeric',month:'long'}:{weekday:'short',day:'numeric',month:'short'});}
+function fmtNum(n){return typeof n==='number'?(Math.round(n*100)/100).toLocaleString('en-US'):String(n);}
+function newReq(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 
 // POST as text/plain: no CORS preflight, Apps Script answers with JSON.
 function api(body){
@@ -207,18 +273,40 @@ function api(body){
 }
 function errText(e){
   var m=e&&e.message||String(e);
-  if(m==='setup')return 'Apps Script ยังไม่มี trip_api.gs หรือยังไม่ได้ deploy เวอร์ชันใหม่ (ดูตั้งค่าการเชื่อมต่อ)';
+  if(m==='setup')return 'Apps Script ยังไม่มี trip_api.gs เวอร์ชันใหม่ หรือยังไม่ได้ deploy (ดูตั้งค่าการเชื่อมต่อ)';
   if(m==='token')return 'Token ไม่ตรงกับที่ตั้งใน Apps Script';
+  if(m==='unknown action')return 'Apps Script ยังเป็น trip_api.gs เวอร์ชันเก่า: วางไฟล์ใหม่แล้ว deploy New version';
   // Apps Script without doPost answers an error page with no CORS header, which also lands here
   if(e instanceof TypeError||m==='Failed to fetch')return navigator.onLine?'ต่อ Apps Script ไม่ได้: ยังไม่ได้ติดตั้ง trip_api.gs หรือยังไม่ได้ deploy เวอร์ชันใหม่':'ไม่มีอินเทอร์เน็ต ลองใหม่อีกครั้ง';
   return m;
 }
+function showMsg(id,type,text){var m=$(id);m.className='msg'+(type?' '+type:'');m.textContent=text||'';}
+var toastT=0;
+function toast(text){var t=$('toast');t.textContent=text;t.classList.add('show');clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove('show');},3200);}
+
+// ── spec helpers (the form follows the sheet's columns) ──
+function tab(){return day&&day.tabs?day.tabs[kind]:null;}
+function roleField(spec,r){return spec.fields.filter(function(f){return f.input&&f.role===r;})[0]||null;}
+function calcField(spec,h){return spec.fields.filter(function(f){return !f.input&&f.h===h;})[0]||null;}
+function noteKm(text){
+  if(!meta||!text)return 0;
+  var t=String(text).trim(),n=meta.notes.filter(function(x){return x.text===t;})[0];
+  return n?n.km:0;
+}
+function findDriver(name){
+  if(!meta)return null;
+  var n=norm(name);
+  return n?meta.drivers.filter(function(d){return norm(d.name)===n;})[0]||null:null;
+}
+function rowVal(spec,r,role){var f=roleField(spec,role);return f&&r.v[f.k]!=null?r.v[f.k]:'';}
+function rowCalc(spec,r,h){var f=calcField(spec,h);return f&&r.d[f.k]!=null?r.d[f.k]:'';}
+// "07/12 09:25" -> "09:25"
+function timeOf(v){var m=/(\d{1,2}):(\d{2})\s*$/.exec(String(v==null?'':v));return m?pad(+m[1])+':'+m[2]:'';}
 
 // ── date + kind ──
 function curIso(){return $('date').value;}
 function setDate(iso){
   $('date').value=iso;
-  var today=isoOf(new Date());
   document.querySelectorAll('#dates .chip[data-off]').forEach(function(c){
     var d=new Date();d.setDate(d.getDate()+(+c.dataset.off));
     c.classList.toggle('on',isoOf(d)===iso);
@@ -229,16 +317,303 @@ function setDate(iso){
   loadDay();
 }
 document.querySelectorAll('#dates .chip[data-off]').forEach(function(c){
-  c.onclick=function(){var d=new Date();d.setDate(d.getDate()+(+c.dataset.off));setDate(isoOf(d));};
+  c.addEventListener('click',function(){var d=new Date();d.setDate(d.getDate()+(+c.dataset.off));setDate(isoOf(d));});
 });
 $('date').addEventListener('change',function(){if(this.value)setDate(this.value);});
-
 function setKind(k){
   kind=k;localStorage.setItem(KIND_KEY,k);
   $('k-6w').classList.toggle('on',k==='6w');$('k-tr').classList.toggle('on',k==='tr');
-  $('rate-f').hidden=k!=='tr';
   renderDay();
 }
+$('k-6w').addEventListener('click',function(){setKind('6w');});
+$('k-tr').addEventListener('click',function(){setKind('tr');});
+document.querySelectorAll('#filters .chip').forEach(function(c){
+  c.addEventListener('click',function(){filter=c.dataset.f;renderDay();});
+});
+
+// ── meta (drivers, notes, past jobs) ──
+function loadMeta(){
+  try{var c=JSON.parse(localStorage.getItem(META_KEY)||'null');if(c&&c.data)meta=c.data;}catch(e){}
+  return api({action:'tripMeta'}).then(function(m){
+    localStorage.setItem(META_KEY,JSON.stringify({ts:Date.now(),data:m}));
+    meta=m;renderDay();
+  }).catch(function(e){if(!meta)showMsg('page-msg','err',errText(e));});
+}
+
+// ── the day ──
+var daySeq=0;
+function loadDay(){
+  var iso=curIso(),seq=++daySeq;
+  $('day-title').firstChild.textContent='งาน'+thDay(iso,true);
+  $('reload').classList.add('spin');
+  if(!day||day.date!==iso){day=null;$('list').innerHTML='<div class="empty">กำลังโหลด...</div>';$('day-sub').textContent='';$('filters').hidden=true;}
+  return api({action:'tripDay',date:iso}).then(function(r){
+    if(seq!==daySeq)return;
+    day=r;showMsg('page-msg','','');renderDay();
+  }).catch(function(e){
+    if(seq!==daySeq)return;
+    day=null;$('list').innerHTML='<div class="empty">'+esc(errText(e))+'</div>';
+    $('n-6w').textContent='';$('n-tr').textContent='';$('filters').hidden=true;
+    $('open-add').disabled=$('open-batch').disabled=true;
+  }).then(function(){if(seq===daySeq)$('reload').classList.remove('spin');});
+}
+$('reload').addEventListener('click',function(){loadMeta();loadDay();});
+
+function renderDay(){
+  if(!day)return;
+  ['6w','tr'].forEach(function(k){var t=day.tabs[k];$('n-'+k).textContent=t&&t.rows&&t.rows.length?t.rows.length:'';});
+  var t=tab();
+  $('open-add').disabled=$('open-batch').disabled=!t||!!t.missing;
+  if(!t||t.missing){
+    $('day-sub').textContent='';$('filters').hidden=true;
+    $('list').innerHTML='<div class="empty">'+esc(t&&t.error||'ยังไม่มีแท็บเดือนนี้ในชีต')+'</div>';return;
+  }
+  var spec=t.spec,rows=t.rows||[];
+  var isWait=function(r){return !String(rowVal(spec,r,'name')).trim();};
+  var noKm=function(r){return rowVal(spec,r,'km')==='';};
+  var nWait=rows.filter(isWait).length,nNoKm=rows.filter(noKm).length;
+  $('day-sub').textContent='แท็บ '+t.tab+' · '+rows.length+' งาน'+(nWait?' · รอคนขับ '+nWait:'')+(t.hasDay?'':' · ยังไม่มีแถววันนี้ในชีต');
+  $('filters').hidden=!rows.length||(!nWait&&!nNoKm);
+  if(filter==='wait'&&!nWait||filter==='nokm'&&!nNoKm)filter='all';
+  $('n-wait').textContent=nWait;$('n-nokm').textContent=nNoKm;
+  document.querySelectorAll('#filters .chip').forEach(function(c){c.classList.toggle('on',c.dataset.f===filter);});
+  var shown=rows.filter(function(r){return filter==='wait'?isWait(r):filter==='nokm'?noKm(r):true;});
+  if(!rows.length){$('list').innerHTML='<div class="empty">ยังไม่มีงานของวันนี้<br>กด “เพิ่มงาน” หรือ “หลายงาน” ด้านล่าง</div>';return;}
+  $('list').innerHTML=shown.map(function(r){
+    var name=String(rowVal(spec,r,'name')).trim(),job=rowVal(spec,r,'job'),km=rowVal(spec,r,'km'),note=rowVal(spec,r,'note');
+    var plate=rowVal(spec,r,'plate')||rowCalc(spec,r,'ทะเบียน');
+    var total=r.kmTotal!=null?r.kmTotal:km;
+    var kmHtml=km===''?'<span class="badge miss">ไม่มีระยะ</span>':fmtNum(total)+' กม.'+(total!==km?'<small>'+fmtNum(km)+(total>km?' + ':' − ')+fmtNum(Math.abs(total-km))+'</small>':'');
+    var bits=[];
+    var line=rowCalc(spec,r,'สายงาน');if(line)bits.push(esc(line));
+    var cost=rowCalc(spec,r,'ค่าน้ำมัน');if(cost&&!/^[0.,\s฿-]*$/.test(cost))bits.push('น้ำมัน <b>'+esc(cost)+'</b>');
+    var st=timeOf(rowVal(spec,r,'start')),en=timeOf(rowVal(spec,r,'end'));
+    if(st||en)bits.push((st||'–')+' → '+(en||'–'));
+    if(note)bits.push('หมายเหตุ <b>'+esc(note)+'</b>');
+    var status=rowVal(spec,r,'status');if(status)bits.push(esc(status));
+    return '<button type="button" class="job'+(name?'':' wait')+(flashRows.indexOf(r.row)>=0?' flash':'')+'" data-row="'+r.row+'">'+
+      '<div class="top"><div class="jn">'+esc(job||'(ไม่มีชื่องาน)')+'</div><div class="km">'+kmHtml+'</div></div>'+
+      '<div class="who">'+(name?'<span class="dn">'+esc(name)+'</span>'+(plate?'<span class="plate">'+esc(plate)+'</span>':''):'<span class="badge wait">รอคนขับ</span>')+'</div>'+
+      (bits.length?'<div class="meta">'+bits.map(function(b){return '<span>'+b+'</span>';}).join('')+'</div>':'')+
+      '<span class="row-no">แถว '+r.row+'</span></button>';
+  }).join('');
+}
+$('list').addEventListener('click',function(e){
+  var b=e.target.closest('.job');if(!b)return;
+  var t=tab(),r=t&&t.rows.filter(function(x){return x.row===+b.dataset.row;})[0];
+  if(r)openEditor('edit',r);
+});
+
+// ── add / edit form, built from the sheet's columns ──
+function fieldHtml(f,val){
+  var id='fx-'+f.col,v=val==null?'':val;
+  var attrs=' id="'+id+'" data-k="'+esc(f.k)+'"';
+  var lbl='<label for="'+id+'">'+esc(f.h)+'</label>';
+  if(f.type==='bool')return '<div class="f"><label class="cb"><input type="checkbox"'+attrs+(v===true?' checked':'')+'> '+esc(f.h)+'</label></div>';
+  if(f.role==='note'||(f.options&&f.options.length)){
+    var opts=f.options.slice(),sv=String(v);
+    if(sv!==''&&opts.indexOf(sv)<0)opts.unshift(sv);
+    return '<div class="f">'+lbl+'<select'+attrs+'><option value="">'+(f.role==='note'?'ไม่มี':'—')+'</option>'+
+      opts.map(function(o){return '<option'+(o===sv?' selected':'')+'>'+esc(o)+'</option>';}).join('')+'</select>'+
+      (f.role==='note'?'':'')+'</div>';
+  }
+  if(f.type==='time'&&(v===''||timeOf(v))){
+    return '<div class="f">'+lbl+'<input type="time"'+attrs+' value="'+esc(timeOf(v))+'"></div>';
+  }
+  var num=f.type==='number';
+  var ph=f.role==='price'?' placeholder="ว่าง = อัตโนมัติตามคนขับ"':f.role==='plate'?' placeholder="ว่าง = คันประจำ"':f.role==='job'?' placeholder="พิมพ์ชื่องาน หรือเลือกงานเดิม"':f.role==='name'?' placeholder="ว่างไว้ก่อนได้"':f.role==='km'?' placeholder="ใส่ทีหลังได้"':'';
+  var inp='<input'+attrs+(num?' inputmode="decimal"':'')+ph+' value="'+esc(v)+'">';
+  if(f.role==='job'||f.role==='name'){
+    return '<div class="f">'+lbl+'<div class="inp">'+inp+'<button type="button" class="clear" tabindex="-1" aria-label="ล้าง">×</button><div class="sug" id="sug-'+f.role+'"></div></div><div class="hint" id="hint-'+f.role+'"></div></div>';
+  }
+  return '<div class="f">'+lbl+inp+(f.role==='km'?'<div class="hint" id="hint-km"></div>':'')+'</div>';
+}
+function openEditor(mode,r){
+  var t=tab();if(!t||t.missing)return;
+  var spec=t.spec;
+  ed={mode:mode,spec:spec,row:r||null,tab:t.tab,date:curIso(),kind:kind};
+  $('ed-title').firstChild.textContent=mode==='add'?'เพิ่มงาน':'แก้งาน';
+  $('ed-sub').textContent='แท็บ '+t.tab+' · '+thDay(ed.date)+(r?' · แถว '+r.row:'');
+  showMsg('ed-msg','','');
+  var v=r?r.v:{};
+  var inputs=spec.fields.filter(function(f){return f.input;});
+  var main=[],more=[];
+  MAIN_ROLES.forEach(function(role){inputs.forEach(function(f){if(f.role===role)main.push(f);});});
+  inputs.forEach(function(f){if(main.indexOf(f)<0)more.push(f);});
+  var html='',i=0;
+  while(i<main.length){
+    var f=main[i],g=main[i+1];
+    var pair=g&&((f.role==='km'&&g.role==='note')||(f.role==='start'&&g.role==='end'));
+    if(pair){html+='<div class="row2">'+fieldHtml(f,v[f.k])+fieldHtml(g,v[g.k])+'</div>';i+=2;}
+    else{html+=fieldHtml(f,v[f.k]);i++;}
+  }
+  $('ed-main').innerHTML=html;
+  $('more-box').innerHTML=more.map(function(f){return fieldHtml(f,v[f.k]);}).join('');
+  var filled=more.filter(function(f){return v[f.k]!=null&&v[f.k]!=='';}).length;
+  $('more-sum').textContent=more.length+' ช่อง'+(filled?' · มีค่า '+filled:'');
+  $('more-toggle').hidden=!more.length;
+  $('more-box').classList.remove('show');
+  // formula columns: shown, never written
+  var calc=r?spec.fields.filter(function(f){return !f.input&&r.d[f.k]!=null&&f.h!=='วันที่';}):[];
+  $('ed-calc').hidden=!calc.length;
+  $('ed-calc').innerHTML=calc.map(function(f){return '<div><span>'+esc(f.h)+'</span><b>'+esc(r.d[f.k])+'</b></div>';}).join('');
+  // what the sheet had, so only changes are sent
+  $('ed').querySelectorAll('[data-k]').forEach(function(el){el.dataset.orig=formVal(el);});
+  wireEditor();
+  $('ed-save').textContent=mode==='add'?'บันทึกลงชีต':'บันทึกการแก้';
+  openSheet('ed-scrim');
+  if(mode==='add'){var j=edField('job');if(j)setTimeout(function(){j.focus();},60);}
+}
+function formVal(el){return el.type==='checkbox'?(el.checked?'1':''):el.value.trim();}
+function fieldOf(k){return ed.spec.fields.filter(function(x){return x.k===k;})[0];}
+function edField(role){
+  if(!ed)return null;
+  var f=roleField(ed.spec,role);if(!f)return null;
+  var els=$('ed').querySelectorAll('[data-k]');
+  for(var i=0;i<els.length;i++)if(els[i].dataset.k===f.k)return els[i];
+  return null;
+}
+function wireEditor(){
+  var jobEl=edField('job'),nameEl=edField('name'),kmEl=edField('km'),rateEl=edField('rate');
+  if(jobEl)suggest(jobEl,$('sug-job'),function(){return meta&&meta.jobs?(meta.jobs[ed.kind]||[]).map(function(j){return{key:j.job,j:j};}):[];},
+    function(x){return '<span class="t">'+esc(x.j.job)+'</span><span class="m">'+(x.j.km!=null?fmtNum(x.j.km)+' กม.':'')+(x.j.rate?' · เรท '+x.j.rate:'')+'</span>';},
+    function(x){jobEl.value=x.j.job;if(kmEl&&x.j.km!=null&&!kmEl.value)kmEl.value=x.j.km;if(rateEl&&x.j.rate&&!rateEl.value)rateEl.value=x.j.rate;refresh();});
+  if(nameEl)suggest(nameEl,$('sug-name'),function(){
+      if(!meta)return[];var tr=ed.kind==='tr';
+      return meta.drivers.map(function(d){return{key:d.name,d:d,tr:/เทรล|trailer|หัวลาก/i.test(d.group)};}).sort(function(a,b){return (b.tr===tr)-(a.tr===tr);});
+    },
+    function(x){return '<span class="t">'+esc(x.d.name)+'</span>'+(x.d.plate?'<span class="plate">'+esc(x.d.plate)+'</span>':'');},
+    function(x){nameEl.value=x.d.name;if(rateEl&&x.d.rate&&!rateEl.value)rateEl.value=x.d.rate;refresh();});
+  $('ed').querySelectorAll('.clear').forEach(function(b){
+    b.addEventListener('click',function(){var i=b.parentNode.querySelector('input');i.value='';refresh();i.focus();});
+  });
+  $('ed').querySelectorAll('[data-k]').forEach(function(el){el.addEventListener('input',refresh);el.addEventListener('change',refresh);});
+  refresh();
+}
+// hints + "แก้แล้ว" marks
+function refresh(){
+  if(!ed)return;
+  var nameEl=edField('name'),kmEl=edField('km'),noteEl=edField('note');
+  $('ed').querySelectorAll('.inp').forEach(function(w){w.classList.toggle('has',!!w.querySelector('input').value);});
+  if(nameEl){
+    var n=nameEl.value.trim(),d=findDriver(n);
+    $('hint-name').innerHTML=!n?'ยังไม่มีคนขับ ใส่ทีหลังได้':!d?'<span class="badge miss">ไม่พบชื่อนี้ในแท็บตั้งค่า</span>':
+      '<span class="plate">'+esc(d.plate||'ไม่มีทะเบียน')+'</span> '+esc(d.group||'');
+  }
+  if(kmEl&&$('hint-km')){
+    var km=parseFloat(String(kmEl.value).replace(/,/g,'')),adj=noteKm(noteEl?noteEl.value:'');
+    $('hint-km').innerHTML=adj?(isNaN(km)?'หมายเหตุ '+(adj>0?'+':'−')+Math.abs(adj)+' กม.':'ลงชีตเป็น <b>'+fmtNum(km+adj)+' กม.</b> ('+fmtNum(km)+(adj>0?' + ':' − ')+Math.abs(adj)+')'):'';
+  }
+  if(ed.mode==='edit')$('ed').querySelectorAll('[data-k]').forEach(function(el){
+    el.closest('.f').classList.toggle('chg',formVal(el)!==el.dataset.orig);
+  });
+}
+// time cell text "dd/MM HH:mm"; ส่งงาน earlier than ขึ้นงาน = next day
+function timeCell(el){
+  var t=el.value;if(!t)return '';
+  var d=dateOf(ed.date),f=fieldOf(el.dataset.k);
+  if(f&&f.role==='end'){var s=edField('start');if(s&&s.value&&t<s.value)d.setDate(d.getDate()+1);}
+  return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+t;
+}
+function collect(){
+  var out={},err='',bad=null;
+  $('ed').querySelectorAll('[data-k]').forEach(function(el){
+    if(err)return;
+    var k=el.dataset.k,f=fieldOf(k);if(!f)return;
+    var raw=formVal(el);
+    if(ed.mode==='edit'&&raw===el.dataset.orig)return;     // unchanged: not sent
+    if(ed.mode==='add'&&raw==='')return;
+    var v=raw;
+    if(f.type==='bool')v=el.checked;
+    else if(el.type==='time')v=timeCell(el);
+    else if(f.type==='number'&&raw!==''){v=Number(raw.replace(/,/g,''));if(!isFinite(v)){err=f.h+': ใส่เป็นตัวเลข';bad=el;return;}}
+    if(f.role==='name'&&raw){var d=findDriver(raw);if(!d){err='ไม่พบชื่อคนขับ "'+raw+'" ในแท็บตั้งค่า';bad=el;return;}v=d.name;}
+    if(f.role==='job'&&!raw){err='ใส่ชื่องาน';bad=el;return;}
+    out[k]=v;
+  });
+  if(bad){if(bad.closest('#more-box'))$('more-box').classList.add('show');bad.focus();}
+  return {values:out,err:err};
+}
+
+var saving=false;
+$('ed').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(saving||!ed)return;
+  var c=collect();
+  if(c.err){showMsg('ed-msg','err',c.err);return;}
+  var keys=Object.keys(c.values),ctx=ed;
+  var jobF=roleField(ctx.spec,'job'),nameF=roleField(ctx.spec,'name');
+  if(ctx.mode==='edit'&&!keys.length){closeSheets();return;}
+  if(ctx.mode==='add'&&!c.values[jobF.k]){showMsg('ed-msg','err','ใส่ชื่องาน');var j=edField('job');if(j)j.focus();return;}
+  saving=true;$('ed-save').disabled=true;$('ed-save').textContent='กำลังบันทึก...';
+  var body;
+  if(ctx.mode==='add')body={action:'tripAdd',reqId:newReq(),trips:[{date:ctx.date,kind:ctx.kind,values:c.values}]};
+  else body={action:'tripUpdate',reqId:newReq(),date:ctx.date,kind:ctx.kind,row:ctx.row.row,
+    expect:{job:ctx.row.v[jobF.k]||'',name:nameF?(ctx.row.v[nameF.k]||''):''},values:c.values};
+  api(body).then(function(r){
+    var row=ctx.mode==='add'?r.results[0].row:r.row;
+    var job=c.values[jobF.k]||ctx.row&&ctx.row.v[jobF.k]||'';
+    var who=nameF&&c.values[nameF.k]!==undefined?(c.values[nameF.k]||'เอาคนขับออก'):'';
+    var assigned=ctx.mode==='add'&&r.results[0].mode==='assign';
+    toast(ctx.mode==='add'?(assigned?'ใส่คนขับในงานที่ลงไว้แล้ว':'เพิ่มงานแล้ว')+' · แถว '+row:'บันทึกแล้ว · แถว '+row);
+    try{TRRAudit.log('addtrip',ctx.mode==='add'?'add_trip':'edit_trip',job+(who?' · '+who:'')+' → '+ctx.tab+' แถว '+row+(ctx.mode==='edit'?' ('+keys.join(', ')+')':''));}catch(err){}
+    flashRows=[row];closeSheets();loadDay();
+  }).catch(function(err){showMsg('ed-msg','err',errText(err));})
+  .then(function(){saving=false;$('ed-save').disabled=false;$('ed-save').textContent=ctx.mode==='add'?'บันทึกลงชีต':'บันทึกการแก้';});
+});
+$('more-toggle').addEventListener('click',function(){$('more-box').classList.toggle('show');});
+
+// ── many jobs at once ──
+function batchLines(){
+  return $('bt-text').value.split(/\r?\n/).map(function(l){
+    var p=l.split('\t'),job=p[0].trim(),km=p.length>1?parseFloat(String(p[1]).replace(/,/g,'')):NaN;
+    return job?{job:job,km:isNaN(km)?null:km}:null;
+  }).filter(Boolean);
+}
+$('bt-text').addEventListener('input',function(){
+  var n=batchLines().length;
+  $('bt-count').textContent=n?n+' งาน'+(n>40?' (ได้ครั้งละไม่เกิน 40)':''):'';
+});
+$('bt').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(saving)return;
+  var t=tab();if(!t||t.missing)return;
+  var lines=batchLines();
+  if(!lines.length){showMsg('bt-msg','err','ใส่ชื่องานอย่างน้อย 1 บรรทัด');return;}
+  if(lines.length>40){showMsg('bt-msg','err','ได้ครั้งละไม่เกิน 40 งาน');return;}
+  var jobK=roleField(t.spec,'job').k,kmF=roleField(t.spec,'km'),iso=curIso(),k=kind,tabName=t.tab;
+  var trips=lines.map(function(l){var v={};v[jobK]=l.job;if(kmF&&l.km!=null)v[kmF.k]=l.km;return{date:iso,kind:k,values:v};});
+  saving=true;$('bt-save').disabled=true;$('bt-save').textContent='กำลังเพิ่ม...';
+  api({action:'tripAdd',reqId:newReq(),trips:trips}).then(function(r){
+    flashRows=r.results.map(function(x){return x.row;});
+    toast('เพิ่ม '+r.results.length+' งานแล้ว · แตะการ์ดเพื่อใส่คนขับ');
+    try{TRRAudit.log('addtrip','add_trip',r.results.length+' งาน (รอคนขับ) → '+tabName+' '+iso);}catch(err){}
+    $('bt-text').value='';$('bt-count').textContent='';
+    closeSheets();loadDay();
+  }).catch(function(err){showMsg('bt-msg','err',errText(err));})
+  .then(function(){saving=false;$('bt-save').disabled=false;$('bt-save').textContent='เพิ่มงาน';});
+});
+
+// ── sheets ──
+function openSheet(id){
+  document.querySelectorAll('.scrim').forEach(function(s){s.classList.toggle('show',s.id===id);});
+  document.body.classList.add('lock');
+}
+function closeSheets(){
+  document.querySelectorAll('.scrim').forEach(function(s){s.classList.remove('show');});
+  document.body.classList.remove('lock');
+  ed=null;
+}
+document.querySelectorAll('.scrim').forEach(function(s){
+  s.addEventListener('click',function(e){if(e.target===s||e.target.closest('[data-close]'))closeSheets();});
+});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!saving)closeSheets();});
+$('open-add').addEventListener('click',function(){openEditor('add',null);});
+$('open-batch').addEventListener('click',function(){
+  var t=tab();if(!t||t.missing)return;
+  $('bt-sub').textContent='แท็บ '+t.tab+' · '+thDay(curIso());
+  showMsg('bt-msg','','');openSheet('bt-scrim');setTimeout(function(){$('bt-text').focus();},60);
+});
 
 // ── suggestions ──
 function suggest(input,box,items,render,pick){
@@ -246,7 +621,7 @@ function suggest(input,box,items,render,pick){
   function draw(){
     var q=norm(input.value);
     shown=items().filter(function(x){return !q||norm(x.key).indexOf(q)>=0;}).slice(0,8);
-    if(!shown.length||document.activeElement!==input){box.classList.remove('show');return;}
+    if(!shown.length||document.activeElement!==input||(shown.length===1&&norm(shown[0].key)===q)){box.classList.remove('show');return;}
     box.innerHTML=shown.map(function(x,i){return '<button type="button" data-i="'+i+'"'+(i===hl?' class="hl"':'')+'>'+render(x)+'</button>';}).join('');
     box.classList.add('show');
   }
@@ -265,156 +640,16 @@ function suggest(input,box,items,render,pick){
     pick(shown[+b.dataset.i]);box.classList.remove('show');
   });
 }
-function driverItems(){
-  if(!meta)return[];
-  var tr=kind==='tr';
-  return meta.drivers.map(function(d){return{key:d.name,d:d,tr:/เทรล|trailer|หัวลาก|22/i.test(d.group)};})
-    .sort(function(a,b){return (b.tr===tr)-(a.tr===tr);});
-}
-function jobItems(){
-  if(!meta||!meta.jobs)return[];
-  return (meta.jobs[kind]||[]).map(function(j){return{key:j.job,j:j};});
-}
-suggest($('name'),$('sug-name'),driverItems,
-  function(x){return '<span class="t">'+esc(x.d.name)+'</span>'+(x.d.plate?'<span class="plate">'+esc(x.d.plate)+'</span>':'');},
-  function(x){$('name').value=x.d.name;nameHint();$('job').focus();});
-suggest($('job'),$('sug-job'),jobItems,
-  function(x){return '<span class="t">'+esc(x.j.job)+'</span><span class="m">'+(x.j.km!=null?x.j.km+' กม.':'')+(x.j.rate?' · เรท '+x.j.rate:'')+'</span>';},
-  function(x){pickJob(x.j);});
 
-function pickJob(j){
-  $('job').value=j.job;
-  if(j.km!=null)$('km').value=j.km;
-  if(kind==='tr'&&j.rate)$('rate').value=j.rate;
-  kmHint();
-}
-function findDriver(){
-  if(!meta)return null;
-  var n=norm($('name').value);
-  return meta.drivers.filter(function(d){return norm(d.name)===n;})[0]||null;
-}
-function nameHint(){
-  var d=findDriver(),h=$('name-hint');
-  if(!$('name').value.trim()){h.innerHTML='';$('plate-f').hidden=true;return;}
-  if(!d){h.innerHTML='ไม่พบชื่อนี้ในแท็บตั้งค่า';return;}
-  h.innerHTML='<span class="plate">'+esc(d.plate||'ไม่มีทะเบียน')+'</span>'+(d.group?' '+esc(d.group):'')+
-    '<button type="button" class="linkbtn" onclick="document.getElementById(\'plate-f\').hidden=false;document.getElementById(\'plate\').focus()">เปลี่ยนคัน</button>';
-  if(kind==='tr'&&d.rate&&!$('rate').value)$('rate').value=d.rate;
-}
-$('name').addEventListener('change',nameHint);
-$('name').addEventListener('input',function(){if(findDriver())nameHint();});
-
-function noteKm(){
-  var v=$('note').value;if(!v||!meta)return 0;
-  var n=meta.notes.filter(function(x){return x.text===v;})[0];return n?n.km:0;
-}
-function kmHint(){
-  var km=parseFloat($('km').value),adj=noteKm();
-  $('km-hint').innerHTML=adj&&!isNaN(km)?'บันทึกเป็น <b>'+(km+adj)+' กม.</b> ('+km+(adj>0?' + ':' − ')+Math.abs(adj)+')':'';
-}
-$('km').addEventListener('input',kmHint);$('note').addEventListener('change',kmHint);
-
-// ── meta (drivers, notes, past jobs) ──
-function applyMeta(m){
-  meta=m;
-  var nsel=$('note'),cur=nsel.value;
-  nsel.innerHTML='<option value="">ไม่มี</option>'+m.notes.map(function(n){return '<option value="'+esc(n.text)+'">'+esc(n.text)+'</option>';}).join('');
-  nsel.value=cur;
-  var ssel=$('status'),sc=ssel.value;
-  ssel.innerHTML='<option value="">ไม่ระบุ</option>'+(m.statuses||[]).map(function(s){return '<option>'+esc(s)+'</option>';}).join('');
-  ssel.value=sc;
-  nameHint();
-}
-function loadMeta(){
-  try{var c=JSON.parse(localStorage.getItem(META_KEY)||'null');if(c&&c.data)applyMeta(c.data);}catch(e){}
-  return api({action:'tripMeta'}).then(function(m){
-    localStorage.setItem(META_KEY,JSON.stringify({ts:Date.now(),data:m}));
-    applyMeta(m);
-    if($('msg').classList.contains('err'))$('msg').className='msg';
-  }).catch(function(e){if(!meta)showMsg('err',errText(e));});
-}
-
-// ── trips of the day ──
-var daySeq=0;
-function loadDay(){
-  var iso=curIso(),seq=++daySeq;
-  $('day-title').textContent='เที่ยวในชีต '+thDay(iso);
-  $('day-list').innerHTML='<div class="empty">กำลังโหลด...</div>';$('day-count').textContent='';
-  return api({action:'tripDay',date:iso}).then(function(r){
-    if(seq!==daySeq)return;
-    dayRows=r.tabs;renderDay();
-  }).catch(function(e){
-    if(seq!==daySeq)return;
-    dayRows=null;$('day-list').innerHTML='<div class="empty">'+esc(errText(e))+'</div>';
-  });
-}
-function renderDay(){
-  if(!dayRows)return;
-  var t=dayRows[kind];
-  if(!t){return;}
-  if(t.missing){$('day-list').innerHTML='<div class="empty">ยังไม่มีแท็บเดือนนี้ในชีต</div>';$('day-count').textContent='';return;}
-  var rows=t.rows||[];
-  var done=rows.filter(function(r){return r.name;}).length,open=rows.length-done;
-  $('day-count').textContent=(t.tab?'แท็บ '+t.tab+' · ':'')+done+' เที่ยว'+(open?' · รอคนขับ '+open:'');
-  if(!rows.length){$('day-list').innerHTML='<div class="empty">ยังไม่มีเที่ยวของวันนี้</div>';return;}
-  $('day-list').innerHTML=rows.map(function(r,i){
-    var isNew=lastAdded&&lastAdded.tab===t.tab&&lastAdded.rows.indexOf(r.row)>=0;
-    var km=r.km!==''&&r.km!=null?r.km+' กม.':'';
-    if(!r.name)return '<div class="trip open" data-i="'+i+'"><span class="nm">ยังไม่มีคนขับ · แตะเพื่อใส่</span><span class="km">'+esc(km)+'</span><span class="jb">'+esc(r.job)+'</span></div>';
-    return '<div class="trip'+(isNew?' new':'')+'"><span class="nm">'+esc(r.name)+(r.plate?' <span class="plate">'+esc(r.plate)+'</span>':'')+'</span><span class="km">'+esc(km)+(r.cost&&r.cost!=='0'?' · ฿'+esc(r.cost):'')+'</span><span class="jb">'+esc(r.job)+'</span></div>';
-  }).join('');
-  $('day-list').querySelectorAll('.trip.open').forEach(function(el){
-    el.onclick=function(){
-      var r=rows[+el.dataset.i];
-      $('job').value=r.job;if(r.km!==''&&r.km!=null)$('km').value=r.km;kmHint();
-      window.scrollTo({top:0,behavior:'smooth'});
-      setTimeout(function(){$('name').focus();},250);
-    };
-  });
-}
-
-// ── save ──
-function showMsg(type,text){var m=$('msg');m.className='msg '+type;m.textContent=text;}
-function timeStr(t,next){
-  if(!t)return '';
-  var d=dateOf(curIso());if(next)d.setDate(d.getDate()+1);
-  return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' '+t;
-}
-function saveTrip(e){
-  e.preventDefault();
-  if(busy)return;
-  var d=findDriver();
-  if(!d){showMsg('err','เลือกคนขับจากรายชื่อ');$('name').focus();return;}
-  var job=$('job').value.trim();
-  if(!job){showMsg('err','ใส่ชื่องาน');$('job').focus();return;}
-  var km=$('km').value.trim();
-  if(kind==='tr'&&!$('rate').value.trim()){showMsg('err','ใส่เรทของเทรลเลอร์');$('rate').focus();return;}
-  var st=$('start').value,en=$('end').value;
-  var trip={date:curIso(),kind:kind,name:d.name,job:job,km:km===''?'':Number(km),note:$('note').value,
-    plate:$('plate-f').hidden?'':$('plate').value.trim(),status:$('status').value,
-    start:timeStr(st,false),end:timeStr(en,!!(st&&en&&en<st)),rate:kind==='tr'?Number($('rate').value):''};
-  busy=true;$('save').disabled=true;$('save').textContent='กำลังบันทึก...';
-  var reqId=Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  api({action:'tripAdd',reqId:reqId,trips:[trip]}).then(function(r){
-    var x=r.results[0];
-    lastAdded={tab:x.tab,rows:[x.row]};
-    showMsg('ok',(x.mode==='assign'?'ใส่คนขับในงานที่ลงไว้แล้ว':'บันทึกแล้ว')+' · แท็บ '+x.tab+' แถว '+x.row+(x.price?' · ราคา '+x.price+' บาท/ลิตร':''));
-    try{TRRAudit.log('addtrip','add_trip',d.name+' · '+job+' → '+x.tab+' แถว '+x.row);}catch(err){}
-    // keep date + kind for the next trip
-    ['name','job','km','plate','start','end','rate'].forEach(function(id){$(id).value='';});
-    $('note').value='';$('status').value='';$('plate-f').hidden=true;nameHint();kmHint();
-    loadDay();
-  }).catch(function(err){showMsg('err',errText(err));})
-  .then(function(){busy=false;$('save').disabled=false;$('save').textContent='บันทึกลงชีต';});
-}
-
-function saveSetup(){
+// ── setup ──
+$('setup-toggle').addEventListener('click',function(){$('setup').classList.toggle('show');});
+$('setup-save').addEventListener('click',function(){
   var u=$('gas-url').value.trim(),t=$('gas-token').value.trim();
   if(u)localStorage.setItem('addtrip_url',u);else localStorage.removeItem('addtrip_url');
   if(t)localStorage.setItem('addtrip_token',t);else localStorage.removeItem('addtrip_token');
   $('setup').classList.remove('show');
   loadMeta();loadDay();
-}
+});
 
 // ── start ──
 $('gas-url').value=localStorage.getItem('addtrip_url')||'';
@@ -423,6 +658,8 @@ $('gas-token').value=localStorage.getItem('addtrip_token')||'';
 setKind(kind);
 setDate(isoOf(new Date()));
 loadMeta();
+// back on this page: pick up edits made in the sheet meanwhile
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&!ed&&day)loadDay();});
 window.addEventListener('message',function(e){if(e.data&&e.data.type==='trr_dark_mode'){document.documentElement.classList.toggle('dark',!!e.data.dark);}});
 </script>
 </body>
