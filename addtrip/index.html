@@ -241,8 +241,8 @@ html.dark .msg.err{background:rgba(231,76,60,.16);color:#FCA5A5}
 </script>
 <script src="../audit.js?v=1"></script>
 <script>
-// Same web app as the portal's Fleet sync; trip_api.gs adds doPost to it.
-var DEFAULT_URL='https://script.google.com/macros/s/AKfycby4cVxSxzNuZUqSRmCTWf6dnGtsyQlW6mswPWx9ZHYr7a-s6sBLzhASXM51Mp2lSz1J/exec';
+// "trip api" web app deployment of the trip sheet's bound project (trip_api.gs).
+var DEFAULT_URL='https://script.google.com/macros/s/AKfycby604dpeUpsBrk-xRsacQE_IgTD8qUtfRs-Y9QDEf91HwuNiB2Vx6GlM2uBaFmTm72h/exec';
 var META_KEY='addtrip_meta', KIND_KEY='addtrip_kind';
 var MAIN_ROLES=['job','name','km','note','plate','start','end','rate'];
 var meta=null, kind=localStorage.getItem(KIND_KEY)||'6w', day=null, filter='all', flashRows=[];
