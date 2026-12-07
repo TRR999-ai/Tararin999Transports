@@ -82,6 +82,13 @@ html.dark .badge.miss{background:rgba(231,76,60,.16);color:#FCA5A5}
 .btn.sec{background:var(--surface);border:1px solid var(--line);color:var(--text)}
 .btn:disabled{opacity:.5;cursor:default}
 .btn svg{width:18px;height:18px}
+.btn.del{background:var(--surface);border:1px solid #F3C1C1;color:#B42318;padding:0 14px}
+.btn.del-go{background:#C0392B;color:#fff;flex:1}
+html.dark .btn.del{border-color:rgba(231,76,60,.45);color:#FCA5A5}
+.del-ask{flex-direction:column;gap:10px}
+.del-ask p{margin:0;font-size:14px;line-height:1.5;color:var(--text)}
+.del-ask p b{font-weight:700}
+.del-ask .in{display:flex;gap:8px}
 
 /* sheet (add / edit form) */
 .scrim{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.45);display:none;align-items:flex-end;justify-content:center}
@@ -205,9 +212,17 @@ html.dark .msg.err{background:rgba(231,76,60,.16);color:#FCA5A5}
       <button type="button" class="sec-h" id="more-toggle">รายละเอียดเพิ่ม <span id="more-sum"></span></button>
       <div id="more-box"></div>
     </div>
-    <div class="sh-foot">
+    <div class="sh-foot" id="ed-foot">
+      <button type="button" class="btn del" id="ed-del" hidden aria-label="ลบงานนี้"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>ลบ</button>
       <button type="button" class="btn sec" data-close>ยกเลิก</button>
       <button type="submit" class="btn pri" id="ed-save">บันทึกลงชีต</button>
+    </div>
+    <div class="sh-foot del-ask" id="del-ask" hidden>
+      <p id="del-text"></p>
+      <div class="in">
+        <button type="button" class="btn sec" id="del-no">ไม่ลบ</button>
+        <button type="button" class="btn del-go" id="del-go">ลบงานนี้</button>
+      </div>
     </div>
   </form>
 </div>
@@ -466,6 +481,8 @@ function openEditor(mode,r){
   $('ed').querySelectorAll('[data-k]').forEach(function(el){el.dataset.orig=formVal(el);});
   wireEditor();
   $('ed-save').textContent=mode==='add'?'บันทึกลงชีต':'บันทึกการแก้';
+  $('ed-del').hidden=mode!=='edit';
+  delAsk(false);
   openSheet('ed-scrim');
   if(mode==='add'){var j=edField('job');if(j)setTimeout(function(){j.focus();},60);}
 }
@@ -565,6 +582,31 @@ $('ed').addEventListener('submit',function(e){
     flashRows=[row];closeSheets();loadDay();
   }).catch(function(err){showMsg('ed-msg','err',errText(err));})
   .then(function(){saving=false;$('ed-save').disabled=false;$('ed-save').textContent=ctx.mode==='add'?'บันทึกลงชีต':'บันทึกการแก้';});
+});
+// ── delete one job (only the trip columns move up; the money panel stays) ──
+function delAsk(on){
+  $('ed-foot').hidden=on;$('del-ask').hidden=!on;
+  if(!on||!ed||!ed.row)return;
+  var jobF=roleField(ed.spec,'job'),nameF=roleField(ed.spec,'name'),kmF=roleField(ed.spec,'km');
+  var v=ed.row.v,name=nameF?v[nameF.k]:'',km=kmF?v[kmF.k]:'';
+  $('del-text').innerHTML='ลบ <b>'+esc(String(v[jobF.k]||'').trim())+'</b>'+(name?' · '+esc(name):' (ยังไม่มีคนขับ)')+
+    (km!==''&&km!=null?' · '+fmtNum(km)+' กม.':'')+'<br>ออกจากแท็บ '+esc(ed.tab)+' แถว '+ed.row.row+'? แถวข้างล่างจะเลื่อนขึ้น';
+  $('del-go').focus();
+}
+$('ed-del').addEventListener('click',function(){if(!saving)delAsk(true);});
+$('del-no').addEventListener('click',function(){if(!saving)delAsk(false);});
+$('del-go').addEventListener('click',function(){
+  if(saving||!ed||ed.mode!=='edit')return;
+  var ctx=ed,jobF=roleField(ctx.spec,'job'),nameF=roleField(ctx.spec,'name');
+  var job=ctx.row.v[jobF.k]||'',name=nameF?(ctx.row.v[nameF.k]||''):'';
+  saving=true;$('del-go').disabled=true;$('del-no').disabled=true;$('del-go').textContent='กำลังลบ...';
+  api({action:'tripDelete',reqId:newReq(),date:ctx.date,kind:ctx.kind,row:ctx.row.row,expect:{job:job,name:name}})
+  .then(function(r){
+    toast('ลบงานแล้ว · '+String(job).trim());
+    try{TRRAudit.log('addtrip','delete_trip',job+(name?' · '+name:'')+' ← '+r.tab+' แถว '+r.row);}catch(err){}
+    flashRows=[];closeSheets();loadDay();
+  }).catch(function(err){showMsg('ed-msg','err',errText(err));delAsk(false);})
+  .then(function(){saving=false;$('del-go').disabled=false;$('del-no').disabled=false;$('del-go').textContent='ลบงานนี้';});
 });
 $('more-toggle').addEventListener('click',function(){$('more-box').classList.toggle('show');});
 
