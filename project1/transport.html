@@ -372,6 +372,7 @@ html.dark .plate-input-wrap input:not([readonly]){background:rgba(230,81,0,.12)!
 /* driver modal */
 .modal{background:var(--surface);border:1px solid var(--line);border-radius:20px}
 .modal-close{width:40px;height:40px;background:var(--glass-bg-subtle);color:var(--text);border:1px solid var(--line)}
+.site-chip{display:inline-block;padding:4px 12px;border-radius:999px;font-size:12.5px;font-weight:700;white-space:nowrap}
 .sheet-note{font-size:12.5px;color:var(--text2);background:var(--tint);border-radius:10px;padding:8px 12px;margin-bottom:12px;line-height:1.55}
 .sync-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:6px 6px 6px 12px;background:var(--tint);border-radius:12px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:320px}
@@ -571,7 +572,7 @@ html.dark .tab{background:var(--surface);color:var(--text2)}
 
     <div id="sitePills"></div>
 
-    <div id="sheetNote" class="sheet-note" style="display:none;">ชื่อ เด็กรถ ทะเบียน เบอร์โทร ดึงจากแท็บ <b>ตั้งค่า</b> ในชีท 2569OHM. เพิ่มหรือแก้คนขับที่ชีท แล้วกดรีโหลด. หน้างานกับสีแก้ในนี้ได้.</div>
+    <div id="sheetNote" class="sheet-note" style="display:none;">ชื่อ เด็กรถ ทะเบียน เบอร์โทร และหน้างาน (สีชื่อ) ดึงจากแท็บ <b>ตั้งค่า</b> ในชีท 2569OHM เรียงตามแถวในชีท. เพิ่มหรือแก้ที่ชีท แล้วกดรีโหลด.</div>
 
     <div class="add-row" id="addRow">
       <div class="form-group" style="flex:2; min-width:150px;">
@@ -772,6 +773,19 @@ function _srcLabel() {
   var t = db._sheetAt ? new Date(db._sheetAt) : null;
   return 'ดึงจากชีทแล้ว' + (t ? ' ' + String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0') : '') + ' ✓';
 }
+// สีชื่อ (column J of ตั้งค่า) -> the sheet's own conditional-format colours
+var SHEET_COLORS = {
+  'ฟ้า':       ['#BEE0F6', '#133150'],
+  'ส้ม':       ['#FFC7AA', '#6D2800'],
+  'เขียวอ่อน': ['#D3ECBB', '#1E5013'],
+  'ม่วง':      ['#E6CFF1', '#501E6D'],
+  'เหลือง':    ['#FFE49F', '#634600'],
+  'ขาว/เทา':   ['#E9E8E8', '#3B3B3B'],
+  'เขียวเข้ม': ['#11734A', '#FFFFFF'],
+  'แดง':       ['#B00202', '#FFFFFF'],
+  'เทาฟ้า':    ['#C5DBE0', '#1E3B4A']
+};
+function sheetColor(name) { return SHEET_COLORS[String(name || '').trim()] || ['#E0E0E0', '#555555']; }
 function _isTrailerGroup(g) { return /22\s*ล้อ|เทรล|trailer|หัวลาก/i.test(g || ''); }
 function _isSixGroup(g) { return /^6\s*ล้อ/.test(String(g || '').trim()); }
 
@@ -800,14 +814,15 @@ function mergeSheetDrivers(rows) {
       var plate = r.plate;
       // the app keeps trailer pairs ("700-7364/700-7365"); the sheet has the head only
       if (prev.plate && plate && prev.plate.indexOf(plate + '/') === 0) plate = prev.plate;
+      // หน้างาน + colour + order follow the sheet: site = สีชื่อ, in sheet row order
+      var sc = r.color ? sheetColor(r.color) : null;
       var d = { name: r.name, name2: r.name2 || '', plate: plate || prev.plate || '',
-                province: prev.province || 'ปทุมธานี', phone: r.phone || '', site: prev.site || '',
+                province: prev.province || 'ปทุมธานี', phone: r.phone || '', site: r.color || '',
                 group: r.group || '' };
-      if (prev.color) d.color = prev.color;
-      fresh.push({ d: d, k: o ? o.i : 100000 + si });
+      if (sc) { d.color = sc[0]; d.colorFg = sc[1]; }
+      fresh.push(d);
     });
-    fresh.sort(function(a, b){ return a.k - b.k; });   // keep the order set by dragging
-    out[type] = fresh.map(function(f){ return f.d; });
+    out[type] = fresh;
   });
   return out;
 }
@@ -1909,8 +1924,13 @@ function renderSitePills() {
   sites.forEach(function(s, idx) {
     var c = _PILL_COLORS[idx % _PILL_COLORS.length];
     var active = currentSiteFilter === s;
-    html += '<button class="site-pill" onclick="setSiteFilter(' + JSON.stringify(s) + ')" style="' +
-      (active ? 'background:'+c+';color:#fff;border-color:'+c+';' : 'color:'+c+';border-color:'+c+';') + '">' +
+    var st = active ? 'background:'+c+';color:#fff;border-color:'+c+';' : 'color:'+c+';border-color:'+c+';';
+    if (db._src === 'sheet' && SHEET_COLORS[s]) {
+      var sc = sheetColor(s);
+      st = 'background:' + sc[0] + ';color:' + sc[1] + ';border-color:' + (active ? sc[1] : sc[0]) + ';' +
+           (active ? 'box-shadow:0 0 0 2px ' + sc[1] + ' inset;' : '');
+    }
+    html += '<button class="site-pill" onclick="setSiteFilter(' + JSON.stringify(s) + ')" style="' + st + '">' +
       esc(s) + ' <span class="pill-count">' + siteCnt[s] + '</span></button>';
   });
 
@@ -2027,8 +2047,8 @@ function renderDriverTable() {
       var color = effectiveColor(d);
       body += '<tr data-idx="' + i + '" style="border-left:5px solid ' + color + ';">' +
         '<td style="white-space:nowrap;padding:2px 4px;">' +
-          '<span class="drag-handle" data-idx="' + i + '"' +
-            ' style="' + handleStyle + '" title="ลากเพื่อจัดลำดับ">⠿</span>' +
+          (fromSheet ? '' : '<span class="drag-handle" data-idx="' + i + '"' +
+            ' style="' + handleStyle + '" title="ลากเพื่อจัดลำดับ">⠿</span>') +
           '<span style="color:#999;font-size:12px;">' + displayNum + '</span></td>' +
         '<td style="white-space:nowrap;">' +
           '<strong>' + esc(d.plate || '–') + '</strong>' +
@@ -2036,7 +2056,9 @@ function renderDriverTable() {
         cell('name', d.name, 'ชื่อ นามสกุล', i) +
         cell('name2', d.name2 || '', 'เด็กรถ', i) +
         cell('phone', d.phone, '0XX-XXXXXXX', i) +
-        '<td>' +
+        (fromSheet
+          ? '<td><span class="site-chip" style="background:' + color + ';color:' + (d.colorFg || '#333') + ';">' + (site ? esc(site) : 'ไม่ระบุ') + '</span></td>'
+          : '<td>' +
           '<div style="display:flex;gap:4px;align-items:center;">' +
             '<button class="cp-swatch" style="background:' + color + ';"' +
               ' onclick="showColorPicker(this,\'' + currentTab + '\',' + i + ')"></button>' +
@@ -2045,7 +2067,7 @@ function renderDriverTable() {
               ' style="border-left-color:' + color + ';flex:1;"' +
               ' oninput="refreshSiteColor(this,\'' + currentTab + '\',' + i + ')"' +
               ' onchange="updateDriver(\'' + currentTab + '\',' + i + ',\'site\',this.value)" />' +
-          '</div></td>' +
+          '</div></td>') +
         '<td style="white-space:nowrap;">' +
           '<button class="btn btn-sm" style="background:#f57c00;color:#fff;margin-right:4px;" onclick="hideDriver(' + i + ')" title="ซ่อน: ไม่แสดงแม้โหลดจากชีทใหม่">ซ่อน</button>' +
           (fromSheet ? '' : '<button class="btn btn-red btn-sm" onclick="deleteDriver(' + i + ')">ลบ</button>') +
