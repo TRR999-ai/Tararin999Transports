@@ -372,6 +372,7 @@ html.dark .plate-input-wrap input:not([readonly]){background:rgba(230,81,0,.12)!
 /* driver modal */
 .modal{background:var(--surface);border:1px solid var(--line);border-radius:20px}
 .modal-close{width:40px;height:40px;background:var(--glass-bg-subtle);color:var(--text);border:1px solid var(--line)}
+.sheet-note{font-size:12.5px;color:var(--text2);background:var(--tint);border-radius:10px;padding:8px 12px;margin-bottom:12px;line-height:1.55}
 .sync-bar{display:flex;align-items:center;gap:8px;margin-bottom:14px;padding:6px 6px 6px 12px;background:var(--tint);border-radius:12px}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:320px}
 .tab{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text2)}
@@ -555,12 +556,12 @@ html.dark .tab{background:var(--surface);color:var(--text2)}
       <button class="modal-close" onclick="closeDriverModal()">&#x2715;</button>
     </div>
 
-    <!-- Firebase sync bar -->
+    <!-- data source bar: sheet ตั้งค่า (via trip api) or Firebase -->
     <div class="sync-bar">
       <span id="syncDot" style="width:10px;height:10px;border-radius:50%;background:#2196f3;flex-shrink:0;" title="กำลังเชื่อมต่อ..."></span>
-      <span style="font-size:12px;color:var(--text2);white-space:nowrap;">Firebase:</span>
+      <span id="syncSrc" style="font-size:12px;color:var(--text2);white-space:nowrap;">Firebase:</span>
       <span id="syncLabel" style="flex:1;font-size:12px;color:var(--muted);">กำลังเชื่อมต่อ...</span>
-      <button class="btn btn-ghost btn-sm" onclick="loadFromFirestore()" title="โหลดจาก Firebase" style="display:flex;align-items:center;gap:5px;padding:5px 10px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>รีโหลด</button>
+      <button class="btn btn-ghost btn-sm" onclick="reloadDrivers()" title="โหลดรายชื่อใหม่" style="display:flex;align-items:center;gap:5px;padding:5px 10px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>รีโหลด</button>
     </div>
 
     <div class="tabs">
@@ -570,7 +571,9 @@ html.dark .tab{background:var(--surface);color:var(--text2)}
 
     <div id="sitePills"></div>
 
-    <div class="add-row">
+    <div id="sheetNote" class="sheet-note" style="display:none;">ชื่อ เด็กรถ ทะเบียน เบอร์โทร ดึงจากแท็บ <b>ตั้งค่า</b> ในชีท 2569OHM. เพิ่มหรือแก้คนขับที่ชีท แล้วกดรีโหลด. หน้างานกับสีแก้ในนี้ได้.</div>
+
+    <div class="add-row" id="addRow">
       <div class="form-group" style="flex:2; min-width:150px;">
         <label>ชื่อ-นามสกุล</label>
         <input type="text" id="nName" placeholder="ชื่อ นามสกุล" />
@@ -708,11 +711,14 @@ function saveDB() {
   _saveToFirestore();
 }
 
-function _syncDot(state) {
+function _syncDot(state, label) {
   var el = document.getElementById('syncDot');
   if (!el) return;
   var map = { syncing:['#ffa000','กำลัง sync...'], ok:['#43a047','Firebase sync ✓'], err:['#e53935','Firebase ผิดพลาด ✗'], idle:['#2196f3','กำลังเชื่อมต่อ...'] };
-  var v = map[state] || map.idle;
+  var v = (map[state] || map.idle).slice();
+  if (label) v[1] = label;
+  var src = document.getElementById('syncSrc');
+  if (src) src.textContent = db._src === 'sheet' ? 'ชีท ตั้งค่า:' : 'Firebase:';
   el.style.background = v[0]; el.title = v[1];
   var lbl = document.getElementById('syncLabel');
   if (lbl) lbl.textContent = v[1];
@@ -721,9 +727,10 @@ function _syncDot(state) {
 function _saveToFirestore() {
   if (!_fdb) return;
   _syncDot('syncing');
-  var payload = {'6wheel':db['6wheel']||[],'trailer':db['trailer']||[],updated:db._updated||Date.now()};
+  var payload = {'6wheel':db['6wheel']||[],'trailer':db['trailer']||[],updated:db._updated||Date.now(),
+                 src:db._src||'',hidden:db._hidden||[],sheetAt:db._sheetAt||0};
   _fdb.collection('trr_config').doc('drivers').set(payload)
-    .then(function(){ _syncDot('ok'); })
+    .then(function(){ _syncDot('ok', _srcLabel()); })
     .catch(function(e){ console.error('Firestore save:',e); _syncDot('err'); });
 }
 
@@ -733,18 +740,124 @@ function loadFromFirestore() {
   _fdb.collection('trr_config').doc('drivers').get()
     .then(function(doc) {
       if (!doc.exists) { _syncDot('ok'); showToast('ยังไม่มีข้อมูลใน Firebase — เพิ่มคนขับแล้วระบบจะบันทึกเอง'); return; }
-      var data = doc.data();
-      db['6wheel'] = data['6wheel'] || [];
-      db['trailer'] = data['trailer'] || [];
+      _takeRemote(doc.data());
       try { localStorage.setItem('transportDB', JSON.stringify(db)); } catch(e) {}
       renderDriverTable();
-      _syncDot('ok');
+      _syncDot('ok', _srcLabel());
     })
     .catch(function(e){ console.error('Firestore load:',e); _syncDot('err'); showToast('Firebase โหลดไม่สำเร็จ'); });
 }
 // ───────────────────────────────────────────────────
 
+function _takeRemote(data) {
+  db['6wheel']  = data['6wheel']  || [];
+  db['trailer'] = data['trailer'] || [];
+  db._src    = data.src || '';
+  db._hidden = data.hidden || [];
+  db._sheetAt = data.sheetAt || 0;
+}
+
+// ── Driver list from the sheet (tab ตั้งค่า of 2569OHM) ───────────────
+// Read through the เพิ่มเที่ยว web app (trip_api.gs action driverList), with the
+// URL + token that page keeps in localStorage (same origin). The sheet owns
+// name / name2 / plate / phone; this page keeps site, colour, order, hidden.
+// The merged list is still saved to Firebase, so devices without the token
+// (and spinwheel) get the same list.
+// Keep in step with DEFAULT_URL in addtrip/index.html.
+var SHEET_DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbyz6xYTfA_pi2K2KXcFSUzq-CAoyOKq4bqOoouT66Ncey1T1QeBTaHbUfTVB6-iIagg/exec';
+var _sheetBusy = false;
+function _nk(s) { return String(s || '').replace(/[\s\u200b]+/g, ' ').trim().toLowerCase(); }
+function _srcLabel() {
+  if (db._src !== 'sheet') return 'Firebase sync ✓';
+  var t = db._sheetAt ? new Date(db._sheetAt) : null;
+  return 'ดึงจากชีทแล้ว' + (t ? ' ' + String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0') : '') + ' ✓';
+}
+function _isTrailerGroup(g) { return /22\s*ล้อ|เทรล|trailer|หัวลาก/i.test(g || ''); }
+function _isSixGroup(g) { return /^6\s*ล้อ/.test(String(g || '').trim()); }
+
+function mergeSheetDrivers(rows) {
+  var hidden = {};
+  (db._hidden || []).forEach(function(n){ hidden[_nk(n)] = true; });
+  var out = {};
+  ['6wheel', 'trailer'].forEach(function(type) {
+    var old = (db[type] || []).map(function(d, i){ return { d: d, i: i, used: false }; });
+    var byName = {};
+    old.forEach(function(o){ var k = _nk(o.d.name); if (k && !byName[k]) byName[k] = o; });
+    var fresh = [];
+    rows.forEach(function(r, si) {
+      if (type === 'trailer' ? !_isTrailerGroup(r.group) : !_isSixGroup(r.group)) return;
+      if (hidden[_nk(r.name)]) return;
+      var o = byName[_nk(r.name)];
+      if (o && o.used) o = null;
+      if (!o && r.plate) {   // an old row with this plate and no name of its own (placeholder)
+        for (var j = 0; j < old.length; j++) {
+          var op = old[j].d.plate || '';
+          if (!old[j].used && !_nk(old[j].d.name) && (op === r.plate || op.indexOf(r.plate + '/') === 0)) { o = old[j]; break; }
+        }
+      }
+      if (o) o.used = true;
+      var prev = o ? o.d : {};
+      var plate = r.plate;
+      // the app keeps trailer pairs ("700-7364/700-7365"); the sheet has the head only
+      if (prev.plate && plate && prev.plate.indexOf(plate + '/') === 0) plate = prev.plate;
+      var d = { name: r.name, name2: r.name2 || '', plate: plate || prev.plate || '',
+                province: prev.province || 'ปทุมธานี', phone: r.phone || '', site: prev.site || '',
+                group: r.group || '' };
+      if (prev.color) d.color = prev.color;
+      fresh.push({ d: d, k: o ? o.i : 100000 + si });
+    });
+    fresh.sort(function(a, b){ return a.k - b.k; });   // keep the order set by dragging
+    out[type] = fresh.map(function(f){ return f.d; });
+  });
+  return out;
+}
+
+function loadSheetDrivers(manual) {
+  var tok = localStorage.getItem('addtrip_token');
+  if (!tok) {
+    if (manual) showToast('เครื่องนี้ยังไม่ได้ตั้ง token: ตั้งในหน้าเพิ่มเที่ยวก่อน');
+    return Promise.resolve(false);
+  }
+  if (_sheetBusy) return Promise.resolve(false);
+  _sheetBusy = true;
+  _syncDot('syncing', 'กำลังดึงจากชีท...');
+  var u = localStorage.getItem('addtrip_url') || SHEET_DEFAULT_URL;
+  return fetch(u, { method: 'POST', body: JSON.stringify({ action: 'driverList', token: tok }),
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
+    .then(function(r){ return r.text(); })
+    .then(function(t){
+      var j; try { j = JSON.parse(t); } catch(e) { throw new Error('Apps Script ตอบไม่ถูกต้อง'); }
+      if (!j.ok) throw new Error(j.error === 'unknown action'
+        ? 'Apps Script ยังเป็นเวอร์ชันเก่า (ต้องการ v8 ขึ้นไป)' : (j.error === 'token' ? 'token ไม่ตรง' : (j.error || 'error')));
+      if (!j.drivers || !j.drivers.length) throw new Error('ไม่พบคนขับในแท็บตั้งค่า');
+      var m = mergeSheetDrivers(j.drivers);
+      db['6wheel'] = m['6wheel'];
+      db['trailer'] = m['trailer'];
+      db._src = 'sheet';
+      db._sheetAt = Date.now();
+      saveDB();
+      renderDriverTable();
+      if (typeof renderTrips === 'function' && trips.length) renderTrips();
+      _syncDot('ok', _srcLabel());
+      if (manual) showToast('ดึงรายชื่อจากชีทแล้ว');
+      return true;
+    })
+    .catch(function(e){
+      console.warn('sheet drivers:', e);
+      _syncDot('err', 'ดึงจากชีทไม่ได้: ' + (e && e.message || e));
+      if (manual) showToast('ดึงจากชีทไม่ได้ ใช้รายชื่อเดิม');
+      return false;
+    })
+    .then(function(r){ _sheetBusy = false; return r; });
+}
+function reloadDrivers() {
+  if (localStorage.getItem('addtrip_token')) loadSheetDrivers(true);
+  else loadFromFirestore();
+}
+window.reloadDrivers = reloadDrivers;
+
 function ensureMasterPlates() {
+  if (db._src === 'sheet') return;   // the sheet is the list now: no placeholder plates
   var changed = false;
   ['6wheel', 'trailer'].forEach(function(type) {
     if (!db[type]) db[type] = [];
@@ -798,6 +911,7 @@ function suppressDriver(plate) {
 function hideDriver(idx) {
   var d = db[currentTab][idx];
   suppressDriver(d.plate);
+  if (d.name) { db._hidden = db._hidden || []; if (db._hidden.indexOf(d.name) < 0) db._hidden.push(d.name); }
   db[currentTab].splice(idx, 1);
   saveDB(); renderDriverTable();
   showToast('ซ่อน "' + (d.name || d.plate) + '" แล้ว');
@@ -1755,7 +1869,9 @@ function copyAll() {
 function openDriverModal() {
   document.getElementById('driverModal').classList.add('open');
   renderDriverTable();
-  _syncDot(_fdbReady ? 'ok' : 'err');
+  _syncDot(_fdbReady || db._src === 'sheet' ? 'ok' : 'err', _srcLabel());
+  // refresh from the sheet when the list is older than 2 minutes
+  if (!db._sheetAt || Date.now() - db._sheetAt > 120000) loadSheetDrivers(false);
 }
 function closeDriverModal() { document.getElementById('driverModal').classList.remove('open'); }
 function switchTab(type) {
@@ -1882,6 +1998,16 @@ function _attachDragHandles() {
 }
 function renderDriverTable() {
   var list = db[currentTab], body = '';
+  var fromSheet = db._src === 'sheet';
+  document.getElementById('sheetNote').style.display = fromSheet ? '' : 'none';
+  document.getElementById('addRow').style.display    = fromSheet ? 'none' : '';
+  var ro = 'padding:5px 2px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px;';
+  function cell(field, val, ph, i) {
+    if (fromSheet) return '<td><div style="' + ro + (val ? '' : 'color:#bbb;') + '" title="' + esc(val) + '">' + (val ? esc(val) : '–') + '</div></td>';
+    return '<td><input type="text" value="' + esc(val) + '" placeholder="' + ph + '"' +
+      ' style="' + inp + '"' +
+      ' onchange="updateDriver(\'' + currentTab + '\',' + i + ',\'' + field + '\',this.value)" /></td>';
+  }
   var inp = 'border:1.5px solid #ddd;border-radius:5px;padding:5px 7px;width:100%;' +
             'font-family:inherit;font-size:13px;box-sizing:border-box;';
   var handleStyle = 'cursor:grab;color:#aaa;font-size:20px;padding:2px 6px;user-select:none;' +
@@ -1905,17 +2031,11 @@ function renderDriverTable() {
             ' style="' + handleStyle + '" title="ลากเพื่อจัดลำดับ">⠿</span>' +
           '<span style="color:#999;font-size:12px;">' + displayNum + '</span></td>' +
         '<td style="white-space:nowrap;">' +
-          '<strong>' + esc(d.plate) + '</strong>' +
-          '<div style="font-size:11px;color:#999;">' + esc(d.province) + '</div></td>' +
-        '<td><input type="text" value="' + esc(d.name) + '" placeholder="ชื่อ นามสกุล"' +
-          ' style="' + inp + '"' +
-          ' onchange="updateDriver(\'' + currentTab + '\',' + i + ',\'name\',this.value)" /></td>' +
-        '<td><input type="text" value="' + esc(d.name2||'') + '" placeholder="เด็กรถ"' +
-          ' style="' + inp + '"' +
-          ' onchange="updateDriver(\'' + currentTab + '\',' + i + ',\'name2\',this.value)" /></td>' +
-        '<td><input type="text" value="' + esc(d.phone) + '" placeholder="0XX-XXXXXXX"' +
-          ' style="' + inp + '"' +
-          ' onchange="updateDriver(\'' + currentTab + '\',' + i + ',\'phone\',this.value)" /></td>' +
+          '<strong>' + esc(d.plate || '–') + '</strong>' +
+          '<div style="font-size:11px;color:#999;">' + esc(fromSheet && d.group ? d.group : d.province) + '</div></td>' +
+        cell('name', d.name, 'ชื่อ นามสกุล', i) +
+        cell('name2', d.name2 || '', 'เด็กรถ', i) +
+        cell('phone', d.phone, '0XX-XXXXXXX', i) +
         '<td>' +
           '<div style="display:flex;gap:4px;align-items:center;">' +
             '<button class="cp-swatch" style="background:' + color + ';"' +
@@ -1927,8 +2047,8 @@ function renderDriverTable() {
               ' onchange="updateDriver(\'' + currentTab + '\',' + i + ',\'site\',this.value)" />' +
           '</div></td>' +
         '<td style="white-space:nowrap;">' +
-          '<button class="btn btn-sm" style="background:#f57c00;color:#fff;margin-right:4px;" onclick="hideDriver(' + i + ')" title="ซ่อน — ไม่แสดงแม้โหลดจาก Sheet ใหม่">ซ่อน</button>' +
-          '<button class="btn btn-red btn-sm" onclick="deleteDriver(' + i + ')">ลบ</button>' +
+          '<button class="btn btn-sm" style="background:#f57c00;color:#fff;margin-right:4px;" onclick="hideDriver(' + i + ')" title="ซ่อน: ไม่แสดงแม้โหลดจากชีทใหม่">ซ่อน</button>' +
+          (fromSheet ? '' : '<button class="btn btn-red btn-sm" onclick="deleteDriver(' + i + ')">ลบ</button>') +
         '</td>' +
         '</tr>';
     }
@@ -2098,8 +2218,7 @@ if (_fdbReady) {
       var localNamed  = (db['6wheel']||[]).filter(function(x){return x&&x.name&&x.name.trim();}).length;
       // Accept remote only if it is strictly newer AND not obviously emptier than local.
       if (remoteTs > localTs && remoteNamed >= localNamed) {
-        db['6wheel']  = data['6wheel'] || [];
-        db['trailer'] = data['trailer'] || [];
+        _takeRemote(data);
         db._updated   = remoteTs;
         try { localStorage.setItem('transportDB', JSON.stringify(db)); } catch(e) {}
       } else if (localTs > remoteTs || localNamed > remoteNamed) {
@@ -2111,14 +2230,17 @@ if (_fdbReady) {
     }
     ensureMasterPlates();
     renderDriverTable();
-    _syncDot('ok');
+    _syncDot('ok', _srcLabel());
+    loadSheetDrivers(false);
   }).catch(function(e){
     console.warn('Startup Firestore load:', e);
     ensureMasterPlates();
     _syncDot('err');
+    loadSheetDrivers(false);
   });
 } else {
   ensureMasterPlates();
+  loadSheetDrivers(false);
 }
 
 // Load announce/footer from localStorage
