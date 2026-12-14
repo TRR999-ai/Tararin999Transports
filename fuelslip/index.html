@@ -70,6 +70,8 @@ table.slip-tb td{padding:8px;border-bottom:1px solid #EEF0F4;vertical-align:midd
 table.slip-tb tbody tr:nth-child(even){background:#F9FAFB;}
 .slip .c{text-align:center;} .slip .r{text-align:right;}
 table.slip-tb td.num{color:#0B8A4A;font-weight:700;} table.slip-tb td.cash{color:#B45309;font-weight:700;}
+table.slip-tb tr.grp td{background:#E6EAF7;border-top:2px solid #283C90;font-weight:700;}
+table.slip-tb tr.grp td:first-child{color:#283C90;font-size:14px;padding-left:14px;}
 .job{min-width:180px;max-width:280px;}
 .plate{font-weight:700;white-space:nowrap;}
 .name{white-space:nowrap;}
@@ -215,7 +217,11 @@ function render(){
   var d=new Date(dateStr+'T00:00:00');
   var rows=allRows.filter(function(r){return dateKey(r.date)===dateStr && (group==='__ALL__'||r.group===group);});
   if(onlyFuel)rows=rows.filter(function(r){return r.card>0||r.zeroKm;});
-  rows.sort(function(a,b){return (b.card)-(a.card);}); // biggest first (matches slip)
+  // group by สายงาน: biggest group total first, biggest trip first inside a group
+  function gk(r){return r.group||'อื่นๆ';}
+  var gs={};
+  rows.forEach(function(r){var g=gs[gk(r)]||(gs[gk(r)]={n:0,card:0,cash:0});g.n++;g.card+=r.card;g.cash+=r.cash;});
+  rows.sort(function(a,b){var x=gk(a),y=gk(b);return x===y?b.card-a.card:(gs[y].card-gs[x].card||x.localeCompare(y,'th'));});
   var sumCard=rows.reduce(function(s,r){return s+r.card;},0);
   var sumCash=rows.reduce(function(s,r){return s+r.cash;},0);
   var dateLabel=isNaN(d)?dateStr:('วัน'+thDay(d.getDay())+'ที่ '+d.getDate()+' '+thMonth(d.getMonth())+' '+(d.getFullYear()+543));
@@ -239,7 +245,13 @@ function render(){
       +'<th>ลำดับ</th><th>ชื่อคนขับ</th><th>ทะเบียน</th><th>ชื่องาน</th>'
       +'<th>ระยะทาง<br>(กม.)</th><th>ราคาน้ำมัน<br>(บาท/ล.)</th><th>น้ำมันเข้าบัตร<br>(บาท)</th><th>เงินสด<br>(บาท)</th>'
       +'</tr></thead><tbody>';
+    var showGroups=Object.keys(gs).length>1;
     rows.forEach(function(r,i){
+      if(showGroups&&(!i||gk(r)!==gk(rows[i-1]))){
+        var g=gs[gk(r)];
+        h+='<tr class="grp"><td colspan="6">'+gk(r)+' ('+g.n+' เที่ยว)</td>'
+          +'<td class="r num">'+fmtNum(g.card)+'</td><td class="r cash">'+fmtNum(g.cash)+'</td></tr>';
+      }
       h+='<tr><td class="c">'+(i+1)+'</td><td class="name">'+r.name+'</td><td class="plate c">'+r.plate+'</td>'
         +'<td class="job">'+r.job+'</td><td class="c">'+(r.km||r.zeroKm?r.km.toLocaleString():'')+'</td>'
         +'<td class="c">'+(r.priceL?r.priceL.toFixed(2):'')+'</td>'
