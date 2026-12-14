@@ -1070,6 +1070,10 @@ function parseFuel(data,sh){
   var c=findCols(cols,{date:['วันที่'],driver:['คนขับ'],plate:['ทะเบียนรถ','ทะเบียน','plate','car'],route:['สายงาน','route'],job:['ชื่องาน','job'],km:['ระยะทาง','กม','km'],fuelType:['ประเภทน้ำมัน'],price:['ราคาต่อ','ราคา/ล'],total:['รวมเงิน'],card:['เลขบัตร']});
   if(c.date===undefined)return[];
   if(c.plate===undefined)c.plate=2; // fallback: column C (0-indexed)
+
+  // Tabs with the money panel (12, 12tr on) also have "รวมเงินทั้งหมด" (the panel's
+  // running total per driver): the trip's own cost is the column named exactly "ค่าน้ำมัน".
+  cols.forEach(function(col,i){if((col.label||'').trim()==='ค่าน้ำมัน')c.total=i;});
   var out=[];
   rows.forEach(function(row){
     var dt=parseDate(gv(row,c.date));if(!dt)return;
