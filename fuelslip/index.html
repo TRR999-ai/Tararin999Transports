@@ -156,7 +156,7 @@ function parseTab(tab){
     var plate=String(v(r,2)).trim();
     if(!dt||!plate)return;  // skip header/divider rows (no date or no plate)
     out.push({date:dt,name:String(v(r,1)).trim(),plate:plate,group:String(v(r,3)).trim(),
-      job:String(v(r,4)).trim(),km:Number(v(r,5))||0,priceL:Number(v(r,8))||0,
+      job:String(v(r,4)).trim(),km:Number(v(r,5))||0,zeroKm:v(r,5)===0,priceL:Number(v(r,8))||0, // zeroKm: 0 typed in the sheet, not left blank
       card:Math.round(Number(v(r,9))||0),cash:Math.round(Number(v(r,10))||0)});
   });
   return out;
@@ -214,7 +214,7 @@ function render(){
   var onlyFuel=document.getElementById('f-onlyfuel').checked;
   var d=new Date(dateStr+'T00:00:00');
   var rows=allRows.filter(function(r){return dateKey(r.date)===dateStr && (group==='__ALL__'||r.group===group);});
-  if(onlyFuel)rows=rows.filter(function(r){return r.card>0;});
+  if(onlyFuel)rows=rows.filter(function(r){return r.card>0||r.zeroKm;});
   rows.sort(function(a,b){return (b.card)-(a.card);}); // biggest first (matches slip)
   var sumCard=rows.reduce(function(s,r){return s+r.card;},0);
   var sumCash=rows.reduce(function(s,r){return s+r.cash;},0);
@@ -241,7 +241,7 @@ function render(){
       +'</tr></thead><tbody>';
     rows.forEach(function(r,i){
       h+='<tr><td class="c">'+(i+1)+'</td><td class="name">'+r.name+'</td><td class="plate c">'+r.plate+'</td>'
-        +'<td class="job">'+r.job+'</td><td class="c">'+(r.km?r.km.toLocaleString():'')+'</td>'
+        +'<td class="job">'+r.job+'</td><td class="c">'+(r.km||r.zeroKm?r.km.toLocaleString():'')+'</td>'
         +'<td class="c">'+(r.priceL?r.priceL.toFixed(2):'')+'</td>'
         +'<td class="r num">'+(r.card?fmtNum(r.card):'0')+'</td>'
         +'<td class="r cash">'+(r.cash?fmtNum(r.cash):'0')+'</td></tr>';
