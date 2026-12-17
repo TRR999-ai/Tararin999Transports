@@ -289,15 +289,19 @@ function saveImage(){
   if(typeof html2canvas==='undefined'){if(window.TRRfx)TRRfx.toast('โหลดไลบรารีรูปไม่ได้ (ออฟไลน์?)',{type:'warn'});return;}
   var btn=document.getElementById('btn-save'); btn.disabled=true; btn.textContent='กำลังสร้างรูป...';
   var ready=(document.fonts&&document.fonts.ready)||Promise.resolve();
-  var w;
+  var stage;
+  function drop(){if(stage&&stage.parentNode)stage.parentNode.removeChild(stage);}
   ready.then(function(){
-    // capture at full size even while the preview is shrunk to fit
-    el.style.zoom=''; document.getElementById('slip-box').classList.remove('fit');
-    // full slip width, not the phone's: otherwise right-hand columns get cut off
-    w=el.scrollWidth;
-    return html2canvas(el,{backgroundColor:'#ffffff',scale:2,useCORS:true,width:w,windowWidth:Math.max(w+60,window.innerWidth)});
+    // Capture a full-size copy outside the scroll box, which can clip the right-hand
+    // columns on phones. No width is passed, so the canvas is sized from the layout
+    // html2canvas actually renders (fonts may measure differently there).
+    var copy=el.cloneNode(true); copy.removeAttribute('id'); copy.style.zoom='';
+    stage=document.createElement('div');
+    stage.style.cssText='position:absolute;left:-20000px;top:0;width:max-content;';
+    stage.appendChild(copy); document.body.appendChild(stage);
+    return html2canvas(copy,{backgroundColor:'#ffffff',scale:2,useCORS:true,windowWidth:Math.max(copy.offsetWidth+60,window.innerWidth)});
   }).then(function(canvas){
-    fitSlip();
+    drop();
     var dateStr=document.getElementById('f-date').value, grp=document.getElementById('f-group').value;
     var name='ใบแจ้งค่าน้ำมัน_'+dateStr+'_'+(grp==='__ALL__'?'ทั้งหมด':grp)+'.png';
     canvas.toBlob(function(blob){
@@ -309,7 +313,7 @@ function saveImage(){
         navigator.share({files:[file]}).catch(function(e){if(!e||e.name!=='AbortError')download(blob,name);});
       } else download(blob,name);
     },'image/png');
-  }).catch(function(e){fitSlip(); btn.disabled=false; btn.textContent='บันทึกรูปส่งคนขับ'; if(window.TRRfx)TRRfx.toast('บันทึกรูปไม่สำเร็จ',{type:'warn'});});
+  }).catch(function(e){drop(); btn.disabled=false; btn.textContent='บันทึกรูปส่งคนขับ'; if(window.TRRfx)TRRfx.toast('บันทึกรูปไม่สำเร็จ',{type:'warn'});});
 }
 function download(blob,name){
   var url=URL.createObjectURL(blob), a=document.createElement('a');
