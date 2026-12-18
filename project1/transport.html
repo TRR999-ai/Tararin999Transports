@@ -942,7 +942,9 @@ var RE_PLATE       = /^(\d{2,3}-\d{4})(?:\s+(\S+))?/;
 var RE_PHONE       = /^(0\d{8,9}|0\d{2}[-\s]\d{3,4}[-\s]?\d{4})$/;
 var RE_NUMERIC     = /^(\d+)[.)]\s*(.+)/;
 var RE_TIME        = /(\d{1,2}[:.]\d{2})/;
-var RE_DEST        = /(Next.?day|\+Next|Hub\w*|CDC|UB\b|CR\b|CM\b|NS\b|UD\b|NKR|NKS|PHS|KKN|BKK|PLB)/i;
+var RE_DEST        = /(Next.?day|\+Next|Hub\w*|CDC|UB\b|CR\b|CM\b|NS\b|UD\b|TS\b|SR\b|NKR|NKS|PHS|KKN|BKK|PLB)/i;
+// place + HUB code with no "Next day" after it: "ทุ่งสง TS (...) ให้รถเข้าคลัง 15:00" is a trip, not an announcement
+var RE_PLACE_CODE  = /^[\u0E00-\u0E7F]+\s+(?:TS|SR|CR|CM|UB|UD|NS)\b/;
 
 // ขึ้น = 0E02 0E36 0E49 0E19
 var RE_DEST_EXTRA  = new RegExp(C(0x0E02, 0x0E36, 0x0E49, 0x0E19));
@@ -1155,8 +1157,9 @@ function parseText() {
           var _firstWordIsKey = RE_DEST.test(_firstWord) || RE_DEST_EXTRA.test(_firstWord) || RE_NUMERIC.test(_firstWord);
           var _startsWithThai = /^[฀-๿]/.test(_l);
           var _hasRouteCode   = /\b[A-Z]{2,4}\s*\+?\s*Next.?day/i.test(_l);  // "SR+Next day", "UD Next day" etc.
+          var _placeCode      = RE_PLACE_CODE.test(_l);
           var _keyAfterDash   = /\s*-\s*(?:Next.?day|\+Next|Hub|CDC|UB\b|CR\b|CM\b|NS\b|UD\b|NKR|NKS|PHS|KKN|BKK|PLB)/i.test(_l);
-          if (_startsWithThai && !_firstWordIsKey && !_hasRouteCode && !_keyAfterDash) continue;
+          if (_startsWithThai && !_firstWordIsKey && !_hasRouteCode && !_keyAfterDash && !_placeCode) continue;
         }
         tripStartIdx = _i; break;
       }
