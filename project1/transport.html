@@ -942,9 +942,11 @@ var RE_PLATE       = /^(\d{2,3}-\d{4})(?:\s+(\S+))?/;
 var RE_PHONE       = /^(0\d{8,9}|0\d{2}[-\s]\d{3,4}[-\s]?\d{4})$/;
 var RE_NUMERIC     = /^(\d+)[.)]\s*(.+)/;
 var RE_TIME        = /(\d{1,2}[:.]\d{2})/;
-var RE_DEST        = /(Next.?day|\+Next|Hub\w*|CDC|UB\b|CR\b|CM\b|NS\b|UD\b|TS\b|SR\b|NKR|NKS|PHS|KKN|BKK|PLB)/i;
-// place + HUB code with no "Next day" after it: "ทุ่งสง TS (...) ให้รถเข้าคลัง 15:00" is a trip, not an announcement
-var RE_PLACE_CODE  = /^[\u0E00-\u0E7F]+\s+(?:TS|SR|CR|CM|UB|UD|NS)\b/;
+var RE_DEST        = /(Next.?day|\+Next|Hub\w*|CDC|UB\b|CR\b|CM\b|NS\b|UD\b|NKR|NKS|PHS|KKN|BKK|PLB)/i;
+// Place + 2-letter HUB code: "ร้อยเอ็ด RE (...)", "หาดใหญ่ HY (...)", "เชียงราย CR+Next day".
+// Any code counts, so a new HUB branch needs no change here.
+var RE_PLACE_CODE  = /^[\u0E00-\u0E7F]+\s*[A-Z]{2}\s*(?:\(|\+|[Nn]ext|$)/;
+function isDest(s) { return RE_DEST.test(s) || RE_PLACE_CODE.test(s); }
 
 // ขึ้น = 0E02 0E36 0E49 0E19
 var RE_DEST_EXTRA  = new RegExp(C(0x0E02, 0x0E36, 0x0E49, 0x0E19));
@@ -1146,7 +1148,7 @@ function parseText() {
     for (var _i = 0; _i < rawLines.length; _i++) {
       var _l = rawLines[_i].trim();
       if (!_l) continue;
-      var _matchesDest  = RE_DEST.test(_l) || RE_DEST_EXTRA.test(_l) || RE_NUMERIC.test(_l);
+      var _matchesDest  = isDest(_l) || RE_DEST_EXTRA.test(_l) || RE_NUMERIC.test(_l);
       var _matchesRoute = RE_ROUTE_LINE.test(_l);
       if (_matchesDest || _matchesRoute) {
         if (_matchesDest && !_matchesRoute) {
@@ -1350,7 +1352,7 @@ function parseNad(lines) {
     if (nc === 'skip') {
       // Rescue: lines that match a destination keyword (e.g. "HUB SR 6 ล้อ 1 คัน")
       // should become trips even though they end with \d+คัน
-      if (RE_DEST.test(nl) || RE_DEST_EXTRA.test(nl)) {
+      if (isDest(nl) || RE_DEST_EXTRA.test(nl)) {
         nc = 'other'; // fall through to startsTrip logic
       } else {
         if (cur) { trips.push(cur); cur = null; }
@@ -1398,7 +1400,7 @@ function parseNad(lines) {
     }
 
     var startsTrip = nc !== 'plate' && nc !== 'phone' &&
-                     (RE_DEST.test(nl) || RE_DEST_EXTRA.test(nl) || RE_BULLET.test(nl) ||
+                     (isDest(nl) || RE_DEST_EXTRA.test(nl) || RE_BULLET.test(nl) ||
                       RE_TRIP_VERB.test(nl) || RE_TRUCK_NUM.test(nl) || RE_ROUTE_LINE.test(nl));
 
     if (startsTrip) {
