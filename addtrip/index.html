@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../glass.css?v=2">
 <link rel="stylesheet" href="../ui-fx.css?v=3">
 <script src="../ui-fx.js?v=1"></script>
+<script src="../sheet-year.js?v=1"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <style>
@@ -187,8 +188,8 @@ html.dark .msg.err{background:rgba(231,76,60,.16);color:#FCA5A5}
         <input id="gas-url" placeholder="https://script.google.com/macros/s/.../exec">
       </div>
       <div class="f">
-        <label for="gas-token">Token (ถ้าตั้งไว้ใน Script properties)</label>
-        <input id="gas-token" placeholder="เว้นว่างได้">
+        <label for="gas-token">Token (ข้อมูลตั้งแต่ปี 2570 ต้องใส่)</label>
+        <input id="gas-token" placeholder="ค่าเดียวกับ TRIP_TOKEN ใน Script properties">
       </div>
       <button type="button" class="btn pri" style="width:100%" id="setup-save">บันทึกการตั้งค่า</button>
     </div>
@@ -258,8 +259,7 @@ html.dark .msg.err{background:rgba(231,76,60,.16);color:#FCA5A5}
 </script>
 <script src="../audit.js?v=1"></script>
 <script>
-// "trip api" web app deployment of the trip sheet's bound project (trip_api.gs).
-var DEFAULT_URL='https://script.google.com/macros/s/AKfycbyz6xYTfA_pi2K2KXcFSUzq-CAoyOKq4bqOoouT66Ncey1T1QeBTaHbUfTVB6-iIagg/exec';
+var DEFAULT_URL=TRR_TRIP_API;   // sheet-year.js
 // the first deployment was archived and still runs old code: drop it if it was saved by hand
 (function(){var u=localStorage.getItem('addtrip_url')||'';if(/AKfycby604dpe|AKfycbyMSCx11/.test(u))localStorage.removeItem('addtrip_url');})();
 var META_KEY='addtrip_meta', KIND_KEY='addtrip_kind';

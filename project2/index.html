@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="../glass.css?v=2">
   <link rel="stylesheet" href="../ui-fx.css?v=3">
   <script src="../ui-fx.js?v=1"></script>
+  <script src="../sheet-year.js?v=1"></script>
 
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -373,23 +374,13 @@ function syncActiveSetFromTable(){
 }
 
 // ─────────────────────────────────────────────
-// Pull "รวมเงินทั้งหมด" from the transport sheet (tab = current month + its tr tab),
+// Pull "รวมเงินทั้งหมด" from this year's transport sheet (tab = current month + its tr tab),
 // matched by เลขบัตร, so updating fuel prices in the sheet flows into วงเงิน here.
 // ─────────────────────────────────────────────
-var TRANSPORT_SHEET_ID = '1HC2aGOvAUx-s82kBi2cMU-8U3k4POiqn7IXYeWr-C4c';
 function _p2(n){ return (n<10?'0':'')+n; }
-function _tpFetch(tab){
-  return new Promise(function(resolve){
-    var cb = 'tp_' + Math.random().toString(36).slice(2);
-    var url = 'https://docs.google.com/spreadsheets/d/' + TRANSPORT_SHEET_ID +
-              '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&sheet=' + encodeURIComponent(tab) + '&_cb=' + Date.now();
-    var s = document.createElement('script'), done = false;
-    var t = setTimeout(function(){ if(!done){ done=true; cleanup(); resolve(null); } }, 12000);
-    function cleanup(){ clearTimeout(t); delete window[cb]; if(s.parentNode) s.parentNode.removeChild(s); }
-    window[cb] = function(d){ if(done)return; done=true; cleanup(); resolve(d && d.table ? d.table : null); };
-    s.onerror = function(){ if(!done){ done=true; cleanup(); resolve(null); } };
-    s.src = url; document.head.appendChild(s);
-  });
+var _tpErr = null;   // why the last pull failed, for the message
+function _tpFetch(tab, year){
+  return trrSheetTab(year, tab).catch(function(e){ _tpErr = e; return null; });
 }
 // first (รวมเงินทั้งหมด -> next เลขบัตร) pair; a 2nd block exists but duplicates the 1st.
 function _tpPair(cols){
@@ -405,20 +396,20 @@ function _tpPair(cols){
   return null;
 }
 // guard against gviz returning the default sheet for a missing tab: most col-A dates must be the month
-function _tpMonthOk(tab, month){
+function _tpMonthOk(tab, month, year){
   var rows=tab.rows||[], hit=0, seen=0;
   for(var k=0;k<rows.length && seen<40;k++){
     var c=(rows[k].c||[])[0]; if(!c||c.v==null) continue;
-    var v=c.v, mo=-1;
-    if(typeof v==='string'){ var m=v.match(/Date\((\d+),(\d+),(\d+)/); if(m) mo=+m[2]+1; }
-    else if(v && v.getMonth) mo=v.getMonth()+1;
-    if(mo<1) continue; seen++; if(mo===month) hit++;
+    var v=c.v, mo=-1, yr=0;
+    if(typeof v==='string'){ var m=v.match(/Date\((\d+),(\d+),(\d+)/); if(m){ mo=+m[2]+1; yr=+m[1]; } }
+    else if(v && v.getMonth){ mo=v.getMonth()+1; yr=v.getFullYear(); }
+    if(mo<1) continue; seen++; if(mo===month && yr===year) hit++;
   }
   return seen===0 ? false : (hit/seen) >= 0.5;   // allow spillover rows from the previous month
 }
-function _tpParse(tab, month, into){
+function _tpParse(tab, month, year, into){
   if(!tab || !tab.cols) return false;
-  if(!_tpMonthOk(tab, month)) return false;      // likely the default sheet (tab not created yet)
+  if(!_tpMonthOk(tab, month, year)) return false;      // likely the default sheet (tab not created yet)
   var p=_tpPair(tab.cols); if(!p) return false;
   (tab.rows||[]).forEach(function(r){
     var c=r.c||[];
@@ -433,17 +424,18 @@ function _tpParse(tab, month, into){
 var _pullSeq = 0;
 function fetchTransportTotals(cb){
   var seq = ++_pullSeq;
-  var mo = new Date().getMonth()+1, mm = _p2(mo);
+  _tpErr = null;
+  var now = new Date(), yr = now.getFullYear(), mo = now.getMonth()+1, mm = _p2(mo);
   var tabs = [mm, mm+'tr', mm+' tr'];
-  Promise.all(tabs.map(_tpFetch)).then(function(res){
+  Promise.all(tabs.map(function(t){ return _tpFetch(t, yr); })).then(function(res){
     if(seq !== _pullSeq) return cb('stale', []);         // a newer pull is on its way
     // a missing group would leave old numbers in place, so change nothing and say so
-    var trByName = !!res[1] && _tpParse(res[1], mo, {});
+    var trByName = !!res[1] && _tpParse(res[1], mo, yr, {});
     if(!res[0] || !res[1] || (!res[2] && !trByName)) return cb('fail', []);
     var map={}, loaded=[];
     res.forEach(function(tab,i){
       if(i===2 && loaded.indexOf(tabs[1])>=0) return;    // "12 tr" is only a fallback name for "12tr"
-      if(_tpParse(tab, mo, map)) loaded.push(tabs[i]);
+      if(_tpParse(tab, mo, yr, map)) loaded.push(tabs[i]);
     });
     SHEET_TOTALS = map;
     cb(loaded.indexOf(mm)>=0 ? 'ok' : 'nomonth', loaded);
@@ -462,7 +454,7 @@ function applyTransportTotals(){
     if(state==='stale') return;
     btn.disabled = false; btn.textContent = 'ดึงยอดจากชีท';
     if(state==='fail'){
-      setStatus('ดึงยอดไม่สำเร็จ · '+(_exportBlocked ? 'ยังไม่มียอด ปิด Export ไว้ กดดึงอีกครั้ง'
+      setStatus('ดึงยอดไม่สำเร็จ · '+(trrFinalErr(_tpErr) ? trrErrText(_tpErr)+' · ' : '')+(_exportBlocked ? 'ยังไม่มียอด ปิด Export ไว้ กดดึงอีกครั้ง'
         : _totalsAt ? 'ใช้ยอดล่าสุดเมื่อ '+_timeLabel(_totalsAt) : 'ยอดยังไม่เปลี่ยน'), 'error');
       return;
     }

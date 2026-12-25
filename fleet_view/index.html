@@ -14,6 +14,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="../audit.js?v=1"></script>
+<script src="../sheet-year.js?v=1"></script>
 <style>
 :root{
   --sidebar-w:200px;
@@ -937,7 +938,9 @@ html.dark #load-warn{background:#2B2112;border-color:#5C4318;color:#FCD38D}
 // ═══════════════════════════════════════════
 // Config
 // ═══════════════════════════════════════════
-var SHEET_ID = '1HC2aGOvAUx-s82kBi2cMU-8U3k4POiqn7IXYeWr-C4c';
+// Fleet_Status / Fleet_Config live in the 2026 file every year (the GAS writes there).
+// Trip tabs come from one file per year: see sheet-year.js and yearJobs().
+var STATUS_SHEET_ID = '1HC2aGOvAUx-s82kBi2cMU-8U3k4POiqn7IXYeWr-C4c';
 // Fallback tab lists (used only if dynamic listSheets discovery fails, e.g. on
 // devices where script.google.com is blocked). Auto-discovery keeps the live
 // data current without editing these each month.
@@ -945,7 +948,7 @@ var FUEL_SH  = ['01','02','03','04','05','06','07','08','09','10','11','12','01 
 var HUB_SH   = ['HUB1','HUB2','HUB3','HUB4','HUB5','HUB6','HUB7','HUB8','HUB9','HUB10','HUB11','HUB12'];
 var KHON_SH  = ['ขนคืน1','ขนคืน2','ขนคืน3','ขนคืน4','ขนคืน5','ขนคืน6','ขนคืน7','ขนคืน8','ขนคืน9','ขนคืน10','ขนคืน11','ขนคืน12'];
 var ROSTER_SH= 'รายชื่อคนขับ';
-var ALL_SH   = FUEL_SH.concat(HUB_SH).concat(KHON_SH);
+var tabTotal = 0; // tabs in the current load, for the progress bar
 
 // ═══════════════════════════════════════════
 // State
@@ -1027,13 +1030,13 @@ function findCols(cols,hints){
 }
 
 // ═══════════════════════════════════════════
-// JSONP fetch (works from file://)
+// Sheet tabs (see sheet-year.js)
 // ═══════════════════════════════════════════
 // Google drops some requests when ~45 tabs are fetched at once, so retry a failed tab
-function fetchSheetRetry(name,tries){
-  return fetchSheet(name).catch(function(e){
-    if(tries<=1)throw e;
-    return new Promise(function(r){setTimeout(r,800*(4-tries));}).then(function(){return fetchSheetRetry(name,tries-1);});
+function fetchSheetRetry(name,tries,year){
+  return fetchSheet(name,year).catch(function(e){
+    if(tries<=1||trrFinalErr(e))throw e;
+    return new Promise(function(r){setTimeout(r,800*(4-tries));}).then(function(){return fetchSheetRetry(name,tries-1,year);});
   });
 }
 // Run fn over items with at most `limit` in flight; results keep the input order. fn must not reject.
@@ -1048,17 +1051,8 @@ function runPool(items,limit,fn){
   for(var w=0;w<Math.min(limit,items.length);w++)workers.push(next());
   return Promise.all(workers).then(function(){return out;});
 }
-function fetchSheet(name){
-  return new Promise(function(resolve,reject){
-    var cb='gv_'+Date.now()+'_'+Math.random().toString(36).slice(2);
-    var url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json;responseHandler:'+cb+'&sheet='+encodeURIComponent(name)+'&_cb='+Date.now();
-    var script=document.createElement('script');
-    var timer=setTimeout(function(){cleanup();reject(new Error('timeout:'+name));},15000);
-    function cleanup(){clearTimeout(timer);delete window[cb];if(script.parentNode)script.parentNode.removeChild(script);}
-    window[cb]=function(data){cleanup();resolve(data);};
-    script.onerror=function(){cleanup();reject(new Error('err:'+name));};
-    script.src=url;document.head.appendChild(script);
-  });
+function fetchSheet(name,year){
+  return trrSheetTab(year,name).then(function(t){return{table:t};});
 }
 
 // ═══════════════════════════════════════════
@@ -1366,7 +1360,7 @@ function loadConfigFromGAS(onDone){
   script.onerror=function(){
     cleanup();
     // Fallback: try reading via docs.google.com gviz/tq (works when script.google.com is blocked)
-    var sheetId=stmtSheetId||'1HC2aGOvAUx-s82kBi2cMU-8U3k4POiqn7IXYeWr-C4c';
+    var sheetId=stmtSheetId||STATUS_SHEET_ID;
     var cb2='gas_gcfg2_'+Date.now();
     var s2=document.createElement('script');
     var t2=setTimeout(function(){if(s2.parentNode)s2.parentNode.removeChild(s2);delete window[cb2];if(onDone)onDone();},8000);
@@ -1558,7 +1552,7 @@ function copyGasCode(){
   navigator.clipboard.writeText(code).then(function(){alert('คัดลอกแล้ว!');}).catch(function(){});
 }
 function buildGasCode(){
-  var code='// Fleet Dashboard — GAS Sync Script\n// Deploy: Web App, Execute as Me, Anyone can access\n\nvar SHEET_ID = "'+SHEET_ID+'";\n\nfunction getStatusSheet() {\n  var ss = SpreadsheetApp.openById(SHEET_ID);\n  var sh = ss.getSheetByName("Fleet_Status");\n  if (!sh) {\n    sh = ss.insertSheet("Fleet_Status");\n    sh.appendRow(["ทะเบียน","สถานะ","Note","อัปเดต"]);\n  }\n  return sh;\n}\n\nfunction getConfigSheet() {\n  var ss = SpreadsheetApp.openById(SHEET_ID);\n  var sh = ss.getSheetByName("Fleet_Config");\n  if (!sh) {\n    sh = ss.insertSheet("Fleet_Config");\n    sh.appendRow(["key","value","updated"]);\n  }\n  return sh;\n}\n\nfunction doGet(e) {\n  var cb = e.parameter.callback || e.parameter.cb || "";\n  var action = e.parameter.action || "getall";\n  var result;\n\n  // ── Transaction Report: list sheet tabs ──\n  if (action === "listSheets") {\n    try {\n      var id = e.parameter.id || SHEET_ID;\n      var ss = SpreadsheetApp.openById(id);\n      var sheets = ss.getSheets().map(function(s){ return s.getName(); });\n      result = {ok: true, sheets: sheets};\n    } catch(err) {\n      result = {ok: false, error: err.toString()};\n    }\n    var json = JSON.stringify(result);\n    if (cb) return ContentService.createTextOutput(cb+"("+json+")").setMimeType(ContentService.MimeType.JAVASCRIPT);\n    return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);\n  }\n\n  // ── Transaction Report: fetch sheet rows ──\n  if (action === "getStmtRows") {\n    try {\n      var id = e.parameter.id || "";\n      var tab = e.parameter.tab || "";\n      var ss = SpreadsheetApp.openById(id);\n      var sh = ss.getSheetByName(tab);\n      if (!sh) { result = {ok: false, error: "tab not found"}; }\n      else {\n        var data = sh.getDataRange().getValues();\n        result = {ok: true, rows: data};\n      }\n    } catch(err) {\n      result = {ok: false, error: err.toString()};\n    }\n    var json = JSON.stringify(result);\n    if (cb) return ContentService.createTextOutput(cb+"("+json+")").setMimeType(ContentService.MimeType.JAVASCRIPT);\n    return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);\n  }\n\n  // ── Config sync ──\n  if (action === "setConfig") {\n    var sh = getConfigSheet();\n    var key = e.parameter.key || "";\n    var val = e.parameter.val || "";\n    if (key) {\n      var vals = sh.getDataRange().getValues();\n      var found = false;\n      for (var i = 1; i < vals.length; i++) {\n        if (vals[i][0] === key) {\n          sh.getRange(i+1,1,1,3).setValues([[key,val,new Date()]]);\n          found = true; break;\n        }\n      }\n      if (!found) sh.appendRow([key, val, new Date()]);\n    }\n    result = {ok: true};\n  } else if (action === "getConfig") {\n    var sh = getConfigSheet();\n    var vals = sh.getDataRange().getValues();\n    result = {ok: true};\n    for (var i = 1; i < vals.length; i++) {\n      if (vals[i][0]) result[vals[i][0]] = vals[i][1] || "";\n    }\n\n  // ── Status sync ──\n  } else if (action === "ping") {\n    result = {ok: true};\n  } else if (action === "set") {\n    var sh = getStatusSheet();\n    var plate = e.parameter.plate || "";\n    var status = e.parameter.status || "";\n    var note = e.parameter.note || "";\n    if (plate) {\n      var vals = sh.getDataRange().getValues();\n      var found = false;\n      for (var i = 1; i < vals.length; i++) {\n        if (vals[i][0] === plate) {\n          sh.getRange(i+1,1,1,4).setValues([[plate,status,note,new Date()]]);\n          found = true; break;\n        }\n      }\n      if (!found) sh.appendRow([plate,status,note,new Date()]);\n    }\n    result = {ok: true};\n  } else {\n    var sh = getStatusSheet();\n    var vals = sh.getDataRange().getValues();\n    result = {};\n    for (var i = 1; i < vals.length; i++) {\n      if (vals[i][0]) result[vals[i][0]] = {status: vals[i][1]||"", note: vals[i][2]||""};\n    }\n  }\n  var json = JSON.stringify(result);\n  if (cb) return ContentService.createTextOutput(cb+"("+json+")").setMimeType(ContentService.MimeType.JAVASCRIPT);\n  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);\n}';
+  var code='// Fleet Dashboard — GAS Sync Script\n// Deploy: Web App, Execute as Me, Anyone can access\n\nvar SHEET_ID = "'+STATUS_SHEET_ID+'";\n\nfunction getStatusSheet() {\n  var ss = SpreadsheetApp.openById(SHEET_ID);\n  var sh = ss.getSheetByName("Fleet_Status");\n  if (!sh) {\n    sh = ss.insertSheet("Fleet_Status");\n    sh.appendRow(["ทะเบียน","สถานะ","Note","อัปเดต"]);\n  }\n  return sh;\n}\n\nfunction getConfigSheet() {\n  var ss = SpreadsheetApp.openById(SHEET_ID);\n  var sh = ss.getSheetByName("Fleet_Config");\n  if (!sh) {\n    sh = ss.insertSheet("Fleet_Config");\n    sh.appendRow(["key","value","updated"]);\n  }\n  return sh;\n}\n\nfunction doGet(e) {\n  var cb = e.parameter.callback || e.parameter.cb || "";\n  var action = e.parameter.action || "getall";\n  var result;\n\n  // ── Transaction Report: list sheet tabs ──\n  if (action === "listSheets") {\n    try {\n      var id = e.parameter.id || SHEET_ID;\n      var ss = SpreadsheetApp.openById(id);\n      var sheets = ss.getSheets().map(function(s){ return s.getName(); });\n      result = {ok: true, sheets: sheets};\n    } catch(err) {\n      result = {ok: false, error: err.toString()};\n    }\n    var json = JSON.stringify(result);\n    if (cb) return ContentService.createTextOutput(cb+"("+json+")").setMimeType(ContentService.MimeType.JAVASCRIPT);\n    return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);\n  }\n\n  // ── Transaction Report: fetch sheet rows ──\n  if (action === "getStmtRows") {\n    try {\n      var id = e.parameter.id || "";\n      var tab = e.parameter.tab || "";\n      var ss = SpreadsheetApp.openById(id);\n      var sh = ss.getSheetByName(tab);\n      if (!sh) { result = {ok: false, error: "tab not found"}; }\n      else {\n        var data = sh.getDataRange().getValues();\n        result = {ok: true, rows: data};\n      }\n    } catch(err) {\n      result = {ok: false, error: err.toString()};\n    }\n    var json = JSON.stringify(result);\n    if (cb) return ContentService.createTextOutput(cb+"("+json+")").setMimeType(ContentService.MimeType.JAVASCRIPT);\n    return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);\n  }\n\n  // ── Config sync ──\n  if (action === "setConfig") {\n    var sh = getConfigSheet();\n    var key = e.parameter.key || "";\n    var val = e.parameter.val || "";\n    if (key) {\n      var vals = sh.getDataRange().getValues();\n      var found = false;\n      for (var i = 1; i < vals.length; i++) {\n        if (vals[i][0] === key) {\n          sh.getRange(i+1,1,1,3).setValues([[key,val,new Date()]]);\n          found = true; break;\n        }\n      }\n      if (!found) sh.appendRow([key, val, new Date()]);\n    }\n    result = {ok: true};\n  } else if (action === "getConfig") {\n    var sh = getConfigSheet();\n    var vals = sh.getDataRange().getValues();\n    result = {ok: true};\n    for (var i = 1; i < vals.length; i++) {\n      if (vals[i][0]) result[vals[i][0]] = vals[i][1] || "";\n    }\n\n  // ── Status sync ──\n  } else if (action === "ping") {\n    result = {ok: true};\n  } else if (action === "set") {\n    var sh = getStatusSheet();\n    var plate = e.parameter.plate || "";\n    var status = e.parameter.status || "";\n    var note = e.parameter.note || "";\n    if (plate) {\n      var vals = sh.getDataRange().getValues();\n      var found = false;\n      for (var i = 1; i < vals.length; i++) {\n        if (vals[i][0] === plate) {\n          sh.getRange(i+1,1,1,4).setValues([[plate,status,note,new Date()]]);\n          found = true; break;\n        }\n      }\n      if (!found) sh.appendRow([plate,status,note,new Date()]);\n    }\n    result = {ok: true};\n  } else {\n    var sh = getStatusSheet();\n    var vals = sh.getDataRange().getValues();\n    result = {};\n    for (var i = 1; i < vals.length; i++) {\n      if (vals[i][0]) result[vals[i][0]] = {status: vals[i][1]||"", note: vals[i][2]||""};\n    }\n  }\n  var json = JSON.stringify(result);\n  if (cb) return ContentService.createTextOutput(cb+"("+json+")").setMimeType(ContentService.MimeType.JAVASCRIPT);\n  return ContentService.createTextOutput(json).setMimeType(ContentService.MimeType.JSON);\n}';
   document.getElementById('gas-code-block').textContent=code;
 }
 
@@ -1573,7 +1567,8 @@ function reloadAll(){
   loadAll();
 }
 // Dynamically discover the live sheet tabs so new months appear without code edits.
-function fetchSheetList(){
+function fetchSheetList(year){
+  if(trrIsApiYear(year))return trrSheetList(year).catch(function(){return null;});
   return new Promise(function(resolve){
     if(!gasUrl){resolve(null);return;}
     var cb='ls_'+Date.now()+'_'+Math.random().toString(36).slice(2);
@@ -1582,7 +1577,7 @@ function fetchSheetList(){
     function cleanup(){clearTimeout(timer);delete window[cb];if(script.parentNode)script.parentNode.removeChild(script);}
     window[cb]=function(res){cleanup();resolve(res&&res.ok&&res.sheets&&res.sheets.length?res.sheets:null);};
     script.onerror=function(){cleanup();resolve(null);};
-    script.src=gasUrl+'?callback='+cb+'&action=listSheets&id='+encodeURIComponent(SHEET_ID);
+    script.src=gasUrl+'?callback='+cb+'&action=listSheets&id='+encodeURIComponent(TRR_SHEET_2026);
     document.head.appendChild(script);
   });
 }
@@ -1600,28 +1595,40 @@ function _union(a,b){var seen={},out=[];a.concat(b).forEach(function(x){var k=(x
 // Entry point: try live discovery, UNION with the fallback lists (so the current
 // month is loaded even if listSheets returns a stale/partial list), then load.
 function loadAll(){
-  fetchSheetList().then(function(names){
-    if(names){
-      var c=classifySheets(names);
-      if(c.fuel.length){
-        FUEL_SH=_union(c.fuel,FUEL_SH); HUB_SH=_union(c.hub,HUB_SH); KHON_SH=_union(c.khon,KHON_SH);
-        ALL_SH=FUEL_SH.concat(HUB_SH).concat(KHON_SH);
-        console.log('[Fleet] discovered+fallback = '+ALL_SH.length+' data tabs');
-      }
-    }
-    _loadAllSheets();
+  var now=new Date(),cur=now.getFullYear();
+  // this year's file and last year's, so January still shows December
+  var years=[cur-1,cur].filter(trrHasYear);
+  Promise.all(years.map(function(y){
+    return fetchSheetList(y).then(function(names){return yearJobs(y,names,now);});
+  })).then(function(lists){
+    var jobs=[].concat.apply([],lists);
+    console.log('[Fleet] '+years.join('+')+' = '+jobs.length+' data tabs');
+    _loadAllSheets(jobs,trrHasYear(cur)?cur:years[years.length-1]);
   });
 }
-function _loadAllSheets(){
-  var total=ALL_SH.length+1, seq=++_loadSeq, failed=[];
-  var rosterP=fetchSheetRetry(ROSTER_SH,3).then(function(data){
+// Tabs to load from one year's file: [{year,name,type}]. A private year (2027 on)
+// lists its tabs itself; the fallback names are only for when that list fails,
+// and then only up to next month.
+function yearJobs(year,names,now){
+  var c=names?classifySheets(names):{fuel:[],hub:[],khon:[]};
+  if(!c.fuel.length)c={fuel:[],hub:[],khon:[]};
+  var api=trrIsApiYear(year),last=api&&year===now.getFullYear()?now.getMonth()+2:12;
+  function pick(found,fallback,type){
+    var fb=api&&names?[]:fallback.filter(function(n){return +(/\d+/.exec(n)[0])<=last;});
+    return _union(found,fb).map(function(n){return{year:year,name:n,type:type};});
+  }
+  return pick(c.fuel,FUEL_SH,'fuel').concat(pick(c.hub,HUB_SH,'hub'),pick(c.khon,KHON_SH,'khon'));
+}
+function _loadAllSheets(jobs,rosterYear){
+  var total=tabTotal=jobs.length+1, seq=++_loadSeq, failed=[], why=null;
+  var rosterP=fetchSheetRetry(ROSTER_SH,3,rosterYear).then(function(data){
     loadDone++;setLd('โหลด รายชื่อคนขับ');masterPlates=parseRoster(data);
-  }).catch(function(e){loadDone++;failed.push(ROSTER_SH);console.warn('[Fleet] sheet load failed:',ROSTER_SH,e&&e.message);});
-  var dataP=runPool(ALL_SH,6,function(name){
-    var type=FUEL_SH.indexOf(name)!==-1?'fuel':HUB_SH.indexOf(name)!==-1?'hub':'khon';
-    return fetchSheetRetry(name,3).then(function(data){
-      loadDone++;setLd('โหลด "'+name+'" ('+loadDone+'/'+total+')');return{name:name,type:type,data:data};
-    }).catch(function(e){loadDone++;failed.push(name);console.warn('[Fleet] sheet load failed:',name,e&&e.message);return{name:name,type:type,data:null};});
+  }).catch(function(e){loadDone++;if(trrFinalErr(e))why=e;failed.push(ROSTER_SH);console.warn('[Fleet] sheet load failed:',ROSTER_SH,e&&e.message);});
+  var dataP=runPool(jobs,6,function(j){
+    var name=j.name,type=j.type,year=j.year;
+    return fetchSheetRetry(name,3,year).then(function(data){
+      loadDone++;setLd('โหลด "'+name+'" ('+loadDone+'/'+total+')');return{name:name,type:type,year:year,data:data};
+    }).catch(function(e){loadDone++;if(trrFinalErr(e))why=e;failed.push(name.trim()+'/'+year);console.warn('[Fleet] sheet load failed:',year,name,e&&e.message);return{name:name,type:type,year:year,data:null};});
   });
   Promise.all([rosterP,dataP]).then(function(r){
     if(seq!==_loadSeq)return; // a newer reload started; drop this result
@@ -1640,7 +1647,11 @@ function _loadAllSheets(){
     }
     results.slice(1).forEach(function(r){
       if(!r||!r.data)return;
+      // a tab that is not made yet comes back as the first tab, the driver slip
+      var c0=((r.data.table||{}).cols||[])[0];
+      if(c0&&String(c0.label||'').indexOf('ใบแจ้งค่าน้ำมัน')===0)return;
       var sig=_sig(r.data.table);
+      if(sig)sig=r.year+'|'+sig;   // clones only happen inside one file
       if(sig){ if(_seenSig[sig]){ console.log('[Fleet] skip "'+r.name+'" — duplicate of "'+_seenSig[sig]+'" (missing tab → gviz default sheet)'); return; } _seenSig[sig]=r.name; }
       var parsed=r.type==='fuel'?parseFuel(r.data,r.name):r.type==='hub'?parseHub(r.data,r.name):parseKhon(r.data,r.name);
       console.log('[Fleet] sheet "'+r.name+'" → '+parsed.length+' trips');
@@ -1652,13 +1663,13 @@ function _loadAllSheets(){
     document.getElementById('sb-updated').textContent='อัปเดต '+new Date().toLocaleTimeString('th-TH');
     var warn=document.getElementById('load-warn');
     if(failed.length){
-      document.getElementById('load-warn-txt').textContent='โหลดไม่ครบ '+failed.length+' ชีต ('+failed.map(function(n){return n.trim();}).join(', ')+') ตัวเลขอาจต่ำกว่าจริง';
+      document.getElementById('load-warn-txt').textContent=(why?trrErrText(why)+' · ':'')+'โหลดไม่ครบ '+failed.length+' ชีต ('+failed.map(function(n){return n.trim();}).join(', ')+') ตัวเลขอาจต่ำกว่าจริง';
       warn.style.display='flex';
     } else warn.style.display='none';
     renderAll();
   });
 }
-function setLd(msg){document.getElementById('ld-bar').style.width=(loadDone/(ALL_SH.length+1)*100).toFixed(0)+'%';document.getElementById('ld-status').textContent=msg;}
+function setLd(msg){document.getElementById('ld-bar').style.width=(loadDone/(tabTotal||1)*100).toFixed(0)+'%';document.getElementById('ld-status').textContent=msg;}
 
 // ═══════════════════════════════════════════
 // Render KPI

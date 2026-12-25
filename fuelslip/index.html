@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="../glass.css?v=2">
 <link rel="stylesheet" href="../ui-fx.css?v=3">
 <script src="../ui-fx.js?v=1"></script>
+<script src="../sheet-year.js?v=1"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
@@ -126,23 +127,15 @@ table.slip-tb td.num{color:#0B8A4A;font-weight:700;} table.slip-tb td.cash{color
 </div>
 
 <script>
-var SHEET_ID='1HC2aGOvAUx-s82kBi2cMU-8U3k4POiqn7IXYeWr-C4c';
 var allRows=[], curMonthTab='';
 function p2(n){return (n<10?'0':'')+n;}
 function thMonth(m){return ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'][m];}
 function thDay(d){return ['อาทิตย์','จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์'][d];}
 function fmtNum(n){n=Math.round(Number(n)||0);return n.toLocaleString('en-US');}
 
-function fetchTab(tab){
-  return new Promise(function(resolve){
-    var cb='fs_'+Math.random().toString(36).slice(2);
-    var url='https://docs.google.com/spreadsheets/d/'+SHEET_ID+'/gviz/tq?tqx=out:json;responseHandler:'+cb+'&sheet='+encodeURIComponent(tab)+'&_cb='+Date.now();
-    var s=document.createElement('script'),done=false,t=setTimeout(function(){if(!done){done=true;clean();resolve(null);}},15000);
-    function clean(){clearTimeout(t);delete window[cb];if(s.parentNode)s.parentNode.removeChild(s);}
-    window[cb]=function(d){if(done)return;done=true;clean();resolve(d&&d.table?d.table:null);};
-    s.onerror=function(){if(!done){done=true;clean();resolve(null);}};
-    s.src=url;document.head.appendChild(s);
-  });
+var _tabErr=null;   // why the last load failed, for the message
+function fetchTab(tab,year){
+  return trrSheetTab(year,tab).catch(function(e){_tabErr=e;return null;});
 }
 // parse daily block (cols 0-10) into rows with a real JS date
 function parseTab(tab){
@@ -163,26 +156,27 @@ function parseTab(tab){
 }
 function dateKey(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());}
 // most col-A dates must fall in the month (guards gviz returning the default sheet for a missing tr tab)
-function monthOk(rows, month){
+function monthOk(rows, month, year){
   var hit=0,seen=0;
-  for(var i=0;i<rows.length&&seen<40;i++){ seen++; if(rows[i].date.getMonth()+1===month)hit++; }
+  for(var i=0;i<rows.length&&seen<40;i++){ seen++; if(rows[i].date.getMonth()+1===month&&rows[i].date.getFullYear()===year)hit++; }
   return seen===0?false:(hit/seen)>=0.5;
 }
 var _loadKey='', _loadSeq=0;
 function loadMonth(dateStr, cb){
   var d=new Date(dateStr+'T00:00:00'); if(isNaN(d))d=new Date();
-  var mo=d.getMonth()+1, mm=p2(mo);
+  var mo=d.getMonth()+1, mm=p2(mo), yr=d.getFullYear();   // the year picks the file
   var vg=document.getElementById('f-vgroup').value;        // main | tr | all
   var tabs=[];
   if(vg==='main'||vg==='all') tabs.push({name:mm,tr:false});
   if(vg==='tr'||vg==='all')   tabs.push({name:mm+'tr',tr:true},{name:mm+' tr',tr:true});
-  var key=mm+'|'+vg;
+  var key=yr+'-'+mm+'|'+vg;
   var seq=++_loadSeq;   // an older, slower response must not overwrite a newer choice
   if(key===_loadKey && allRows.length){ cb(); return; }
   document.getElementById('slip').innerHTML='<div class="loading">กำลังโหลด...</div>';
+  _tabErr=null;
   showTotals(null); fitSlip();
   document.getElementById('btn-save').disabled=true;
-  Promise.all(tabs.map(function(t){return fetchTab(t.name).then(function(tab){return {def:t,ok:!!tab,rows:parseTab(tab)};});})).then(function(res){
+  Promise.all(tabs.map(function(t){return fetchTab(t.name,yr).then(function(tab){return {def:t,ok:!!tab,rows:parseTab(tab)};});})).then(function(res){
     if(seq!==_loadSeq) return;
     // a missing group would give a wrong total, so show an error instead of a partial slip
     var mainFail=res.some(function(r){return !r.def.tr&&!r.ok;});
@@ -190,13 +184,13 @@ function loadMonth(dateStr, cb){
     var trFail=tr.length>0&&tr.every(function(r){return !r.ok;});
     if(mainFail||trFail){
       allRows=[]; _loadKey='';
-      document.getElementById('slip').innerHTML='<div class="empty">ดึงข้อมูลจากชีทไม่ได้ ตรวจอินเทอร์เน็ตแล้วกดรีเฟรช</div>';
+      document.getElementById('slip').innerHTML='<div class="empty">'+(trrFinalErr(_tabErr)?trrErrText(_tabErr):'ดึงข้อมูลจากชีทไม่ได้ ตรวจอินเทอร์เน็ตแล้วกดรีเฟรช')+'</div>';
       fitSlip(); return;
     }
     var rows=[], seenTr=false;
     res.forEach(function(r){
       if(!r.rows.length) return;
-      if(r.def.tr){ if(seenTr) return; if(!monthOk(r.rows,mo)) return; seenTr=true; } // skip the "MM tr" dup / default-sheet
+      if(r.def.tr){ if(seenTr) return; if(!monthOk(r.rows,mo,yr)) return; seenTr=true; } // skip the "MM tr" dup / default-sheet
       rows=rows.concat(r.rows);
     });
     allRows=rows; _loadKey=key;

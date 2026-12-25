@@ -17,7 +17,7 @@
 <link rel="stylesheet" href="./ui-fx.css?v=3">
 <script>
 /* App version — bump on every deploy so you can tell if the live site updated */
-var APP_VERSION='v2.11.9 (2026-12-21)';
+var APP_VERSION='v2.12.0 (2026-12-25)';
 /* Dark mode — apply BEFORE render to prevent flash */
 (function(){
   if(localStorage.getItem('trr_dark_mode')==='1')
@@ -672,6 +672,7 @@ html.dark .hm-total{background:#22306B}
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
 <script src="./audit.js?v=1"></script>
+<script src="./sheet-year.js?v=1"></script>
 <script src="./ui-fx.js?v=1"></script>
   <link rel="stylesheet" href="./glass-components.css?v=1">
 </head>
@@ -984,7 +985,8 @@ var PW_KEY        = 'trr_pw_hash';
 var SES_KEY       = 'trr_session';
 var LEGACY_TOKEN  = '__pf_v2__';
 var PF_GAS_URL    = 'https://script.google.com/macros/s/AKfycby4cVxSxzNuZUqSRmCTWf6dnGtsyQlW6mswPWx9ZHYr7a-s6sBLzhASXM51Mp2lSz1J/exec';
-// Fallback: read Fleet_Status sheet via gviz/tq (docs.google.com) when GAS is blocked
+// Fallback: read Fleet_Status sheet via gviz/tq (docs.google.com) when GAS is blocked.
+// Stays on the 2026 file every year: that is where the GAS writes (see sheet-year.js).
 var PF_SHEET_ID   = '1HC2aGOvAUx-s82kBi2cMU-8U3k4POiqn7IXYeWr-C4c';
 
 // ── Firebase init ─────────────────────────────────────────────────────────
@@ -1676,7 +1678,6 @@ window.addEventListener('message',function(e){if(e.data&&e.data.type==='trr_cmdk
 window.addEventListener('message',function(e){if(e.data&&e.data.type==='trr_gohome')navHome();});
 
 // ══ Home: today's fuel and trips (read-only, from the transport sheet) ══════
-var HOME_SHEET='1HC2aGOvAUx-s82kBi2cMU-8U3k4POiqn7IXYeWr-C4c';
 var _homeAt=0;
 function hmEl(id){return document.getElementById(id);}
 function hmNum(n){return Math.round(n).toLocaleString('en-US');}
@@ -1685,15 +1686,11 @@ function loadHome(){
   _homeAt=Date.now();
   var now=new Date(), mm=('0'+(now.getMonth()+1)).slice(-2);
   hmEl('hm-date').textContent=now.toLocaleDateString('th-TH',{weekday:'long',day:'numeric',month:'long'});
-  var cb='trrHome_'+_homeAt, s=document.createElement('script');
-  function done(){clearTimeout(t);delete window[cb];if(s.parentNode)s.parentNode.removeChild(s);}
-  function fail(){done();_homeAt=0;hmEl('hm-sub').textContent='โหลดชีทไม่สำเร็จ เปิดหน้าแรกอีกครั้งเพื่อลองใหม่';
+  function fail(e){_homeAt=0;hmEl('hm-sub').textContent=trrFinalErr(e)?trrErrText(e):'โหลดชีทไม่สำเร็จ เปิดหน้าแรกอีกครั้งเพื่อลองใหม่';
     hmEl('hm-groups').innerHTML=hmEl('hm-jobs').innerHTML='<div class="hm-state">ไม่มีข้อมูล</div>';}
-  var t=setTimeout(fail,15000);
-  window[cb]=function(res){
-    done();
+  trrSheetTab(now.getFullYear(),mm).then(function(table){
     var jobs=[];
-    (((res||{}).table||{}).rows||[]).forEach(function(r){
+    (table.rows||[]).forEach(function(r){
       function v(i){var c=(r.c||[])[i];return c&&c.v!=null?c.v:'';}
       var m=String(v(0)).match(/Date\((\d+),(\d+),(\d+)/);
       // exact day match also rejects gviz's default sheet when the month tab is missing
@@ -1701,10 +1698,7 @@ function loadHome(){
       jobs.push({name:String(v(1)).trim(),plate:String(v(2)).trim(),group:String(v(3)).trim()||'อื่นๆ',job:String(v(4)).trim(),km:+v(5)||0,card:Math.round(+v(9)||0),cash:Math.round(+v(10)||0)});
     });
     renderHome(jobs);
-  };
-  s.onerror=fail;
-  s.src='https://docs.google.com/spreadsheets/d/'+HOME_SHEET+'/gviz/tq?tqx=out:json;responseHandler:'+cb+'&sheet='+mm+'&_cb='+_homeAt;
-  document.head.appendChild(s);
+  }).catch(fail);
 }
 function renderHome(jobs){
   var paid=jobs.filter(function(j){return j.card>0;}).sort(function(a,b){return b.card-a.card;});

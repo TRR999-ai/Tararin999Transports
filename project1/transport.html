@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="../glass.css?v=2">
 <link rel="stylesheet" href="../ui-fx.css?v=3">
 <script src="../ui-fx.js?v=1"></script>
+<script src="../sheet-year.js?v=1"></script>
 <style>
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Prompt', 'Noto Sans Thai', sans-serif; background: linear-gradient(140deg,var(--bg-from) 0%,var(--bg-mid) 50%,var(--bg-to) 100%); background-attachment:fixed; color: var(--text); font-size: 15px; animation: pgFade .22s ease; }
@@ -572,7 +573,7 @@ html.dark .tab{background:var(--surface);color:var(--text2)}
 
     <div id="sitePills"></div>
 
-    <div id="sheetNote" class="sheet-note" style="display:none;">ชื่อ เด็กรถ ทะเบียน เบอร์โทร และหน้างาน (สีชื่อ) ดึงจากแท็บ <b>ตั้งค่า</b> ในชีท 2569OHM เรียงตามแถวในชีท. เพิ่มหรือแก้ที่ชีท แล้วกดรีโหลด.</div>
+    <div id="sheetNote" class="sheet-note" style="display:none;">ชื่อ เด็กรถ ทะเบียน เบอร์โทร และหน้างาน (สีชื่อ) ดึงจากแท็บ <b>ตั้งค่า</b> ในชีทของปีนี้ เรียงตามแถวในชีท. เพิ่มหรือแก้ที่ชีท แล้วกดรีโหลด.</div>
 
     <div class="add-row" id="addRow">
       <div class="form-group" style="flex:2; min-width:150px;">
@@ -758,14 +759,12 @@ function _takeRemote(data) {
   db._sheetAt = data.sheetAt || 0;
 }
 
-// ── Driver list from the sheet (tab ตั้งค่า of 2569OHM) ───────────────
+// ── Driver list from the sheet (tab ตั้งค่า of this year's file) ───────────────
 // Read through the เพิ่มเที่ยว web app (trip_api.gs action driverList), with the
 // URL + token that page keeps in localStorage (same origin). The sheet owns
 // name / name2 / plate / phone; this page keeps site, colour, order, hidden.
 // The merged list is still saved to Firebase, so devices without the token
 // (and spinwheel) get the same list.
-// Keep in step with DEFAULT_URL in addtrip/index.html.
-var SHEET_DEFAULT_URL = 'https://script.google.com/macros/s/AKfycbyz6xYTfA_pi2K2KXcFSUzq-CAoyOKq4bqOoouT66Ncey1T1QeBTaHbUfTVB6-iIagg/exec';
 var _sheetBusy = false;
 function _nk(s) { return String(s || '').replace(/[\s\u200b]+/g, ' ').trim().toLowerCase(); }
 function _srcLabel() {
@@ -836,7 +835,7 @@ function loadSheetDrivers(manual) {
   if (_sheetBusy) return Promise.resolve(false);
   _sheetBusy = true;
   _syncDot('syncing', 'กำลังดึงจากชีท...');
-  var u = localStorage.getItem('addtrip_url') || SHEET_DEFAULT_URL;
+  var u = trrTripApi();
   return fetch(u, { method: 'POST', body: JSON.stringify({ action: 'driverList', token: tok }),
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' } })
     .then(function(r){ return r.text(); })
